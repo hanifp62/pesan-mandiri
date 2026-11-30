@@ -221,7 +221,11 @@ free_port() {
 }
 
 file_mode() {
-    stat -f '%Lp' "$1" 2>/dev/null || stat -c '%a' "$1" 2>/dev/null || echo missing
+    if [ "$(uname -s)" = "Darwin" ]; then
+        stat -f '%Lp' "$1" 2>/dev/null || echo missing
+    else
+        stat -c '%a' "$1" 2>/dev/null || echo missing
+    fi
 }
 
 track() {
