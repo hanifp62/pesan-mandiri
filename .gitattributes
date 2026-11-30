@@ -1,0 +1,32 @@
+# Enforce consistent LF line endings across macOS, Linux, and Windows
+* text=auto eol=lf
+
+# Source code, scripts, config, and docs
+*.rs text eol=lf
+*.toml text eol=lf
+*.lock text eol=lf
+*.sh text eol=lf
+*.sql text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.mjs text eol=lf
+*.ts text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+.env.example text eol=lf
+.gitignore text eol=lf
+.editorconfig text eol=lf
+.gitattributes text eol=lf
+
+# Keep upstream third-party license texts unmodified byte-for-byte
+crates/pos-ui/assets/**/*.txt -text
+
+# Binary assets
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary

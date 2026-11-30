@@ -1,0 +1,43 @@
+[package]
+name = "pos-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Exposes `pos_core::testing` (TestApp) to other crates' tests (05 3.18).
+test-util = ["dep:tempfile"]
+
+[dependencies]
+axum.workspace = true
+tokio.workspace = true
+futures.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+uuid.workspace = true
+time.workspace = true
+argon2.workspace = true
+rand.workspace = true
+sha2.workspace = true
+hex.workspace = true
+base64.workspace = true
+subtle.workspace = true
+zeroize.workspace = true
+image.workspace = true
+reqwest.workspace = true
+tracing.workspace = true
+thiserror.workspace = true
+unicode-normalization.workspace = true
+unicode-properties.workspace = true
+tempfile = { workspace = true, optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

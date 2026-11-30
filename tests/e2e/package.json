@@ -1,0 +1,15 @@
+{
+  "name": "pesan-mandiri-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Playwright end-to-end and accessibility checks for Pesan Mandiri (BUILD_SPEC 12.9 and 13). Test tooling only, never a product dependency.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "test": "playwright test",
+    "test:one": "playwright test --workers=1 --retries=0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1"
+  }
+}

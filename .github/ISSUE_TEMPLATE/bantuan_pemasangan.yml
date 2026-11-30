@@ -1,0 +1,31 @@
+name: Bantuan Pemasangan di Outlet
+description: Tanya seputar cara memasang Pesan Mandiri, cetak QR meja, sambung TV, printer struk, atau QRIS Midtrans
+title: "[Bantuan Setup]: "
+labels: ["bantuan"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Sebelum bertanya, Anda juga bisa melihat panduan praktis di `docs/ops/panduan-mulai-umkm.md` dan `docs/ops/panduan-midtrans-sandbox.md`.
+
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topik Pemasangan
+      options:
+        - Menjalankan aplikasi di Windows / macOS / Linux
+        - Menghubungkan HP, Tablet Dapur, dan TV di Wi-Fi outlet
+        - Pengaturan Layar TV Kiosk & Suara Panggilan
+        - Aktivasi Pembayaran QRIS Midtrans
+        - Cetak Kartu QR Meja & Printer Struk Termal
+        - Pengaturan Backup Harian & Domain HTTPS
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Pertanyaan atau Kendala Pemasangan
+      placeholder: Jelaskan perangkat yang Anda pakai dan tahap mana yang sedang dicoba...
+    validations:
+      required: true

@@ -1,0 +1,1086 @@
+/* Staff surface stylesheet (BUILD_SPEC 9.2): layout of the login, Kasir, Pesanan Bungkus and
+   Antrean Dapur pages only, loaded after the pos-ui stylesheets and ops.css and written with
+   tier 3 tokens (--c-*) and the semantic role variables; no raw colors, no global redefinition
+   of a 9.1 variable. Layouts follow the content width (container queries), so the 88 px rail
+   never squeezes a ticket below 300 px (03 S4.2). Motion only on opacity and transform. */
+
+/* ==================================================================== S0 Masuk Staf */
+.lg-card {
+  padding: var(--space-xl);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+@media (max-width: 240px) {
+  .bare-main {
+    padding: var(--space-md) var(--space-xs);
+  }
+  .lg-card {
+    padding: var(--space-sm);
+  }
+  .lg-brand {
+    flex-wrap: wrap;
+  }
+  .lg-form .pinpad {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
+  }
+  .lg-form .pinpad-key {
+    width: 100%;
+    min-width: 44px;
+    height: 48px;
+  }
+  .lg-form .input-affix {
+    flex-wrap: wrap;
+  }
+  .lg-form .input-affix .btn {
+    width: 100%;
+    margin-inline-start: 0;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+  }
+}
+.lg-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+.lg-outlet {
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+  font-weight: 600;
+}
+.lg-form .pinpad {
+  margin-top: var(--space-xs);
+}
+.lg-submit-hint {
+  margin-top: calc(-1 * var(--space-sm));
+}
+.lg-countdown {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lg-countdown:empty {
+  display: none;
+}
+
+/* a queue or bill code never breaks at its hyphen when a message wraps (kit.js codeSafe) */
+.staff-nowrap {
+  white-space: nowrap;
+}
+
+/* ==================================================================== Kasir: shared */
+.ks {
+  container-type: inline-size;
+  container-name: ks;
+  display: grid;
+  gap: var(--space-lg);
+}
+.ks-alerts .banner-action {
+  align-self: center;
+}
+.ks-tabs {
+  display: flex;
+  gap: var(--target-gap);
+  border-bottom: 1px solid var(--c-border-subtle);
+  overflow-x: auto;
+}
+.ks-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--target-min);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 3px solid transparent;
+  color: var(--c-ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ks-tab[aria-selected="true"] {
+  border-bottom-color: var(--c-action);
+  font-weight: 700;
+}
+.ks-tab-note {
+  color: var(--c-muted);
+  font-size: var(--fs-caption);
+}
+/* phone width: the two modes share the row and wrap their words, so no label is cut at an edge
+   (R2-04, WCAG 1.4.10); the cart count goes under "Pesanan Bungkus" */
+@container ks (max-width: 479.98px) {
+  .ks-tab {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2xs) var(--space-xs);
+    min-width: 0;
+    padding: var(--space-xs) var(--space-sm);
+    text-align: center;
+    white-space: normal;
+  }
+  .ks-tab-note {
+    flex-basis: 100%;
+  }
+}
+.ks-panel {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: start;
+}
+.ks-panel[hidden] {
+  display: none;
+}
+.ks-reason:empty {
+  display: none;
+}
+
+.ks-work {
+  display: grid;
+  gap: var(--space-xl);
+  align-content: start;
+  min-width: 0;
+}
+
+/* the scanner bar (03 S2.3: the largest target on screen) */
+.ks-scan {
+  display: grid;
+  gap: var(--space-sm);
+}
+/* the field keeps its help text under it; the actions follow on their own row */
+.ks-scan-row {
+  display: grid;
+  gap: var(--space-sm);
+}
+.ks-scan-row #ks-code {
+  min-height: 56px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.ks-scan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--target-gap);
+}
+.ks-scan-msg:empty {
+  display: none;
+}
+
+/* pending list */
+.ks-split {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: start;
+}
+.ks-list {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+.ks-list-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-sm);
+}
+.ks-bills {
+  display: grid;
+  gap: var(--space-sm);
+}
+.ks-bill {
+  display: grid;
+  gap: var(--space-xs);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--space-md);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: start;
+}
+.ks-bill:hover {
+  border-color: var(--c-border-control);
+}
+.ks-bill[aria-current="true"] {
+  border: 2px solid var(--c-action);
+  padding: calc(var(--space-md) - 1px);
+  background: var(--c-canvas);
+  font-weight: 700;
+}
+.ks-bill-top,
+.ks-bill-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-sm);
+}
+.ks-bill-code {
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.ks-bill-meta {
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+}
+.ks-bill-item.is-new .ks-bill {
+  border-color: var(--c-action);
+}
+.ks-bill-item.is-arriving .ks-bill {
+  animation: ks-arrive var(--motion-highlight) var(--ease-standard);
+}
+@keyframes ks-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.ks-fresh {
+  font-variant-numeric: tabular-nums;
+}
+
+/* bill panel */
+.ks-bill-panel {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+.ks-bill-panel:empty {
+  display: none;
+}
+.ks-bill-head {
+  display: grid;
+  gap: var(--space-sm);
+}
+.ks-bill-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ks-bill-ctx {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  font-weight: 600;
+}
+.ks-bill-time {
+  font-variant-numeric: tabular-nums;
+}
+.ks-lines {
+  display: grid;
+}
+.ks-line,
+.ks-cart-line {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--c-border-subtle);
+}
+.ks-line-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+.ks-line-name {
+  font-weight: 600;
+}
+.ks-line-opts {
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+  font-weight: 700;
+}
+.ks-line .ticket-note {
+  max-width: none;
+}
+.ks-habis .banner-action {
+  grid-column: 1 / -1;
+}
+.ks-ack {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--target-min);
+  font-weight: 600;
+}
+.ks-ack-input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--c-action);
+}
+.ks-bill-foot {
+  display: flex;
+  justify-content: flex-start;
+  padding-top: var(--space-sm);
+}
+.ks-outcome .btn-row {
+  margin-top: var(--space-xs);
+}
+
+/* payment panel (Common Region, 03 S2.3) */
+.ks-pay,
+.ks-cart {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  padding: var(--space-lg);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.ks-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.ks-pay-form .input-affix .input,
+.ks-cart [data-cart-cash] .input-affix .input,
+#ks-qris-amount {
+  min-height: 56px;
+  font-size: 1.5rem;
+}
+.ks-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--target-gap);
+}
+.ks-tiles:empty {
+  display: none;
+}
+.ks-tile-btn {
+  font-variant-numeric: tabular-nums;
+}
+.ks-tile-btn[aria-pressed="true"] {
+  border-color: var(--c-action);
+  box-shadow: inset 0 0 0 1px var(--c-action);
+  font-weight: 700;
+}
+.ks-change {
+  display: grid;
+  gap: var(--space-2xs);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+}
+.ks-change:empty {
+  display: none;
+}
+.ks-change[data-kind="enough"],
+.ks-change[data-kind="exact"] {
+  border-color: transparent;
+  background: var(--color-semantic-success-chip-bg);
+  color: var(--color-semantic-success-chip-ink);
+}
+.ks-change[data-kind="short"] {
+  border-color: transparent;
+  background: var(--color-semantic-danger-chip-bg);
+  color: var(--color-semantic-danger-chip-ink);
+}
+/* the outcome of a cash step is unknown: hold the change (no figure, no "Berikan ke pembeli.") */
+.ks-change[data-kind="hold"] {
+  border-color: transparent;
+  background: var(--color-semantic-warning-chip-bg);
+  color: var(--color-semantic-warning-chip-ink);
+}
+.ks-change-title,
+.ks-change-note {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 700;
+}
+.ks-change-title {
+  font-size: var(--fs-heading-md);
+}
+.ks-pay-msg:empty,
+.ks-cart-msg:empty {
+  display: none;
+}
+
+/* success panel (03 S2.5): the queue number is the one memorable figure */
+.ks-success {
+  display: grid;
+  gap: var(--space-lg);
+  align-content: start;
+  padding: var(--space-xl);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.ks-success[hidden] {
+  display: none;
+}
+.ks-success:focus {
+  outline: none;
+}
+.ks-success-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ks-success-head > .icon {
+  color: var(--color-semantic-success-text);
+}
+.ks-success-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xl);
+}
+.ks-success-queue {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+.ks-success-change {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.ks-success-summary {
+  font-weight: 600;
+}
+.ks-success-qrs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-lg);
+}
+.ks-qr {
+  margin: 0;
+}
+.ks-qr img {
+  width: 160px;
+  height: 160px;
+}
+.ks-qr-hint {
+  max-width: 32ch;
+}
+.ks-success-actions {
+  justify-content: flex-start;
+}
+
+/* wide content: work area 65% and payment panel 35% (DESIGN 4.1, 03 S2.2) */
+@container ks (min-width: 860px) {
+  .ks-tagihan,
+  .ks-bungkus {
+    grid-template-columns: minmax(0, 65fr) minmax(300px, 35fr);
+  }
+  .ks-split {
+    grid-template-columns: minmax(220px, 34%) minmax(0, 1fr);
+  }
+  .ks-bills {
+    max-height: calc(100dvh - 320px);
+    overflow-y: auto;
+    padding-right: var(--space-2xs);
+  }
+  .ks-pay,
+  .ks-cart {
+    position: sticky;
+    top: calc(var(--header-h) + var(--space-lg));
+  }
+  /* a long cart scrolls inside its own region and the order button sits below that region, so
+     the button never covers a control (R2-02); bungkus.js fitCart sets the height from the top */
+  .ks-cart {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    padding: 0;
+    max-height: calc(100dvh - var(--header-h) - 2 * var(--space-lg));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .ks-cart-body {
+    flex: 1 1 auto;
+    min-height: 9rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-md) var(--space-lg);
+  }
+  /* the region takes focus only while the cart is locked; its ring stays inside the panel */
+  .ks-cart-body:focus-visible {
+    outline-offset: -3px;
+  }
+  .ks-cart-actions {
+    flex: none;
+    padding: var(--space-sm) var(--space-lg) var(--space-lg);
+    border-top: 1px solid var(--c-border-subtle);
+    background: var(--c-surface);
+    box-shadow: var(--shadow-1);
+  }
+  .ks-tagihan.is-success {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 2fr);
+  }
+  .ks-tagihan.is-success .ks-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ks-tagihan.is-success .ks-bill-panel,
+.ks-tagihan.is-success .ks-pay {
+  display: none;
+}
+/* one column: the open bill or the success panel follows the scanner directly (master-detail);
+   the list comes back with "Tutup" or "Tagihan Berikutnya" */
+@container ks (max-width: 859.98px) {
+  .ks-tagihan.has-bill .ks-list,
+  .ks-tagihan.is-success .ks-list {
+    display: none;
+  }
+}
+.ks-bungkus.is-success .ks-catalog,
+.ks-bungkus.is-success .ks-cart {
+  display: none;
+}
+.ks-bungkus.is-success {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ==================================================================== S3 Pesanan Bungkus */
+.ks-catalog {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  min-width: 0;
+}
+.ks-search {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+.ks-search > .field {
+  flex: 1 1 auto;
+}
+/* one clear control next to the field ("Hapus Pencarian"), not a second native one (UX-19) */
+.ks-search input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.ks-cats {
+  display: flex;
+  gap: var(--target-gap);
+  overflow-x: auto;
+  padding-bottom: var(--space-2xs);
+}
+.ks-cat {
+  flex: none;
+  min-height: var(--target-min);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-pill);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ks-cat[aria-pressed="true"] {
+  border-color: var(--c-selected);
+  background: var(--c-selected);
+  color: var(--c-on-selected);
+  font-weight: 700;
+}
+.ks-grid {
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+}
+.ks-tile {
+  display: grid;
+}
+.ks-tile[hidden] {
+  display: none;
+}
+.ks-tile .item-tile:not(:disabled):hover {
+  border-color: var(--c-action);
+}
+.ks-tile-count {
+  margin-left: var(--space-sm);
+  vertical-align: middle;
+}
+.ks-search-empty {
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+.ks-search-empty[hidden] {
+  display: none;
+}
+.ks-cart-body {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+.ks-cart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.ks-cart-lines {
+  display: grid;
+}
+.ks-cart-lines:empty {
+  display: none;
+}
+.ks-cart-line .stepper {
+  justify-self: start;
+}
+.ks-cart-line.is-soldout .ks-line-name {
+  text-decoration: line-through;
+}
+.ks-line-note {
+  overflow-wrap: anywhere;
+}
+.ks-method {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ks-method-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--target-gap);
+}
+.ks-method-options .radio-card {
+  min-height: 52px;
+  padding: var(--space-sm) var(--space-md);
+  gap: var(--space-sm);
+}
+.ks-method-options .radio-card:has(:checked) {
+  padding: calc(var(--space-sm) - 1px) calc(var(--space-md) - 1px);
+}
+.ks-cart [data-cart-cash][hidden] {
+  display: none;
+}
+.ks-cart-actions {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* options dialog */
+.ks-group {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ks-group-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-sm);
+  width: 100%;
+  font-weight: 700;
+}
+.ks-rule {
+  color: var(--c-muted);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+}
+.ks-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--target-gap);
+}
+.ks-opt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  min-height: var(--target-primary);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  cursor: pointer;
+}
+.ks-opt input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--c-action);
+}
+.ks-opt:has(input:checked) {
+  border-color: var(--c-action);
+  box-shadow: inset 0 0 0 1px var(--c-action);
+  font-weight: 700;
+}
+.ks-opt:has(input:disabled) {
+  cursor: not-allowed;
+}
+/* a sold-out option dims its name and price, never its "Habis" chip, which stays at 4.5:1
+   (DESIGN 7.3; the same rule as pos-ui's sold-out tiles, UX-05) */
+.ks-opt:has(input:disabled) :is(.ks-opt-name, .ks-opt-price) {
+  opacity: 0.45;
+}
+.ks-opt:has(input:focus-visible) {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.ks-opt-price {
+  margin-left: auto;
+  color: var(--c-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ks-opt-price-line,
+.ks-opt-price {
+  font-weight: 600;
+}
+
+/* QRIS on the cashier screen */
+.dialog#ks-qris {
+  width: min(760px, calc(100% - 2 * var(--space-lg)));
+}
+.ks-qris-body {
+  display: grid;
+  gap: var(--space-md);
+}
+.ks-qris-grid {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: start;
+}
+.ks-qris-figure {
+  margin: 0;
+  justify-self: center;
+}
+.ks-qris-figure img {
+  width: 260px;
+  height: 260px;
+}
+.ks-qris-side {
+  min-width: 0;
+}
+.ks-qris-status {
+  font-weight: 600;
+}
+.ks-qris-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+  width: 100%;
+}
+@media (min-width: 720px) {
+  .ks-qris-grid {
+    grid-template-columns: auto minmax(240px, 1fr);
+  }
+}
+
+/* camera */
+.ks-camera-video {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-md);
+  background: var(--c-canvas);
+  object-fit: cover;
+}
+
+/* alerts detail */
+.ks-alert-detail {
+  display: grid;
+  gap: var(--space-2xs);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--c-border-subtle);
+}
+
+/* print: only the receipt (#ks-receipt); staff-shell.js sets .paper-58 or .paper-80 */
+.ks-print-only {
+  display: none;
+}
+@media print {
+  .ks,
+  .ks-print-only ~ *,
+  dialog,
+  .toast-region {
+    display: none !important;
+  }
+  .ks-print-only {
+    display: grid;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    color: var(--color-print-ink);
+    font-size: 12pt;
+  }
+  .ks-receipt-outlet,
+  .ks-receipt-queue {
+    font-weight: 700;
+  }
+  .ks-receipt-queue {
+    font-size: 18pt;
+  }
+  .ks-receipt-lines {
+    display: grid;
+    gap: var(--space-xs);
+    list-style: none;
+  }
+  .ks-receipt-line,
+  .ks-receipt-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-sm);
+  }
+  .ks-receipt-opt {
+    grid-column: 1 / -1;
+    color: var(--color-print-muted);
+  }
+  .ks-receipt-qr {
+    margin: 0;
+  }
+}
+
+/* ==================================================================== S4 Antrean Dapur */
+.kb {
+  container-type: inline-size;
+  container-name: kb;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+}
+/* while a toast shows, the board ends above it (03 S4.8 reserves 72 px) */
+.kb-body:has(#toast-region .toast) .kb {
+  padding-bottom: 88px;
+}
+.kb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-md);
+}
+.kb-gate {
+  flex: 1 1 340px;
+}
+.kb-gate[hidden] {
+  display: none;
+}
+.kb-status,
+.kb-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--target-gap);
+}
+.kb-notes {
+  display: grid;
+  gap: var(--space-sm);
+}
+.kb-notes:empty,
+.kb-notes > [hidden] {
+  display: none;
+}
+/* the void pointer, the new-day reminder and the wake note are hidden most of the time: a notes
+   row with nothing to show would still add a 16 px gap above the columns (HCI-F09); a rule of its
+   own, so a browser without :has() keeps the one above */
+.kb-notes:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.kb-offline {
+  font-weight: 600;
+}
+/* on a wide board a full-width note (the new-day reminder) is one row: text, then its actions
+   beside it, so the columns start higher on a 768 px tall tablet (UX-08) */
+@container kb (min-width: 640px) {
+  .kb-notes .banner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .kb-notes .banner-action {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    margin-top: 0;
+  }
+}
+.kb-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+.kb-tabs {
+  display: flex;
+  gap: var(--target-gap);
+}
+/* three tabs share 288 px at 320 px wide: each may shrink and wrap (WCAG 1.4.10, UX-02) */
+.kb-tab {
+  display: inline-flex;
+  flex: 1 1 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs) var(--space-sm);
+  min-width: 0;
+  min-height: var(--target-primary);
+  padding: var(--space-xs);
+  text-align: center;
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-weight: 600;
+}
+.kb-tab[aria-pressed="true"] {
+  border-color: var(--c-selected);
+  background: var(--c-selected);
+  color: var(--c-on-selected);
+  font-weight: 700;
+}
+.kb-tab-void {
+  font-size: var(--fs-caption);
+  font-weight: 700;
+}
+/* forced colors flatten fill and border: the chosen column keeps a thick frame and an underline */
+@media (forced-colors: active) {
+  .kb-tab[aria-pressed="true"] {
+    border: 3px solid Highlight;
+    text-decoration: underline;
+  }
+}
+.kb-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+.kb-col {
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+  min-width: 0;
+}
+.kb-col-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 40px;
+  font-size: var(--fs-heading-md);
+  line-height: var(--lh-heading-md);
+}
+.kb-list {
+  position: relative;
+  display: grid;
+  gap: var(--space-md);
+}
+.kb-list:empty {
+  display: none;
+}
+.kb-empty {
+  padding: var(--space-lg);
+  border: 1px dashed var(--c-border-control);
+  border-radius: var(--radius-lg);
+}
+.kb-empty[hidden] {
+  display: none;
+}
+.kb-undo {
+  font-weight: 700;
+}
+.kb-board.is-offline .ticket {
+  opacity: 0.9;
+}
+/* narrow content: one column at a time, chosen with the column buttons */
+@container kb (max-width: 919.98px) {
+  .kb[data-active-col="queued"] .kb-col:not([data-col="queued"]),
+  .kb[data-active-col="preparing"] .kb-col:not([data-col="preparing"]),
+  .kb[data-active-col="ready"] .kb-col:not([data-col="ready"]) {
+    display: none;
+  }
+}
+@container kb (min-width: 640px) and (max-width: 919.98px) {
+  .kb-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* three columns of at least 300 px: the kitchen tablet at 1024 px without a rail (03 S4.2) */
+@container kb (min-width: 920px) {
+  .kb-tabs {
+    display: none;
+  }
+  .kb-cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* a 768 px tall kitchen tablet keeps its height for tickets (HCI-F09, DESIGN 4.1): the sound
+     gate is one bar across the board, its text beside its button, above the tools; the column
+     heads sit closer to their tickets */
+  .kb-gate {
+    flex-basis: 100%;
+  }
+  .kb-gate .banner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block: var(--space-sm);
+  }
+  .kb-gate .banner-action {
+    grid-column: 3;
+    grid-row: 1;
+    margin-top: 0;
+  }
+  .kb-col {
+    gap: var(--space-sm);
+  }
+  .kb-col-title {
+    min-height: 32px;
+  }
+  /* each column scrolls inside the screen (antrean.js sets the height from its top), so the
+     titles, counts and the other columns stay in view; "{n} Tiket Lagi di Bawah" below (UX-09) */
+  .kb-list {
+    /* rows keep their content height (a ticket clips its overflow, so an auto row would shrink) */
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--space-sm);
+    padding-right: var(--space-2xs);
+  }
+}
+
+/* availability dialog */
+.kb-av {
+  min-width: 0;
+}
+.kb-av-soldout {
+  font-variant-numeric: tabular-nums;
+}
+.kb-av-cat {
+  display: grid;
+  gap: var(--space-xs);
+}
+.kb-av-cat[hidden],
+.kb-av-item[hidden] {
+  display: none;
+}
+/* 8 px between switch rows: a hurried tap never toggles the neighbour (UX-17) */
+.kb-av-list {
+  display: grid;
+  gap: var(--target-gap);
+}
+.kb-av-item {
+  display: grid;
+  gap: var(--target-gap);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--c-border-subtle);
+}
+.kb-av-options {
+  display: grid;
+  gap: var(--target-gap);
+  margin-left: var(--space-sm);
+  padding-left: var(--space-lg);
+  border-left: 2px solid var(--c-border-subtle);
+}
+.kb-recent-list {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-bill-item.is-arriving .ks-bill {
+    animation: none;
+  }
+}

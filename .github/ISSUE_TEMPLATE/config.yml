@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Laporkan Kerentanan Keamanan (Privat)
+    url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
+    about: Jangan buka issue publik untuk bug keamanan. Lihat SECURITY.md dan gunakan pelaporan privat.

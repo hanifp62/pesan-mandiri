@@ -1,0 +1,87 @@
+{
+  "about": "Shared vectors of the order document state (02 1.3 and AC-C7-01 with the BUILD_SPEC 10.1 corrections). Each case is `base` plus `patch` (top-level keys replaced) over a public OrderSnapshot. src/view.rs (unit test over a real snapshot) and assets/js/order-state.js (node --test) must both give `state`.",
+  "base": {
+    "server_now": 1000000,
+    "status": "pending_payment",
+    "payment_method": "qris",
+    "payment_error": null,
+    "bill": null,
+    "late_payment": null,
+    "replaced_by": null,
+    "cancelled_by": null
+  },
+  "cases": [
+    { "name": "QRIS without a charge yet", "patch": { "qris": null }, "state": "qris-creating" },
+    {
+      "name": "QRIS charge being created",
+      "patch": { "qris": { "status": "creating", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 1900000, "merchant_name": "KANTIN DEMO" } },
+      "state": "qris-creating"
+    },
+    {
+      "name": "live QRIS charge",
+      "patch": { "qris": { "status": "pending", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 1900000, "merchant_name": "KANTIN DEMO" } },
+      "state": "qris-pending"
+    },
+    {
+      "name": "QRIS deadline reached on the server clock",
+      "patch": { "qris": { "status": "pending", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 1000000, "merchant_name": null } },
+      "state": "qris-expiring"
+    },
+    {
+      "name": "QRIS attempt expired, order not swept yet",
+      "patch": { "qris": { "status": "expired", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 900000, "merchant_name": null } },
+      "state": "qris-expiring"
+    },
+    {
+      "name": "QRIS attempt failed before any QR was shown (C-07)",
+      "patch": { "qris": { "status": "failed", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 1900000, "merchant_name": null, "qr_shown": false }, "payment_error": { "code": "GATEWAY_UNAVAILABLE", "retryable": true } },
+      "state": "qris-error"
+    },
+    {
+      "name": "gateway error before any charge",
+      "patch": { "qris": null, "payment_error": { "code": "GATEWAY_UNAVAILABLE", "retryable": true } },
+      "state": "qris-error"
+    },
+    {
+      "name": "QRIS attempt failed after its QR was shown",
+      "patch": { "qris": { "status": "failed", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 1900000, "merchant_name": null, "qr_shown": true } },
+      "state": "final-payment-failed"
+    },
+    {
+      "name": "payment error after a shown QR",
+      "patch": { "qris": { "status": "failed", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 1900000, "merchant_name": null, "qr_shown": true }, "payment_error": { "code": "GATEWAY_UNAVAILABLE", "retryable": true } },
+      "state": "final-payment-failed"
+    },
+    {
+      "name": "failed attempt of an older payload without qr_shown reads as shown",
+      "patch": { "qris": { "status": "failed", "image_url": "/pesanan/AAAAAAAAAAAAAAAAAAAAAA/qris.png", "amount": 12000, "expires_at": 1900000, "merchant_name": null } },
+      "state": "final-payment-failed"
+    },
+    {
+      "name": "unpaid customer cash bill",
+      "patch": { "payment_method": "cash", "qris": null, "bill": { "code": "K7P4Q2", "display_code": "K7P-4Q2", "qr_payload": "PM-K7P-4Q2", "expires_at": 2800000, "extensions_left": 2, "can_extend": false } },
+      "state": "cash-pending"
+    },
+    { "name": "unpaid cash without a bill code", "patch": { "payment_method": "cash", "qris": null }, "state": "final-unknown" },
+    { "name": "paid, waiting for the kitchen", "patch": { "status": "queued", "qris": null }, "state": "tracking-queued" },
+    { "name": "kitchen preparing", "patch": { "status": "preparing", "qris": null }, "state": "tracking-preparing" },
+    { "name": "ready for pickup", "patch": { "status": "ready", "qris": null }, "state": "tracking-ready" },
+    { "name": "collected", "patch": { "status": "completed", "qris": null }, "state": "tracking-completed" },
+    { "name": "voided after payment", "patch": { "status": "voided", "qris": null }, "state": "final-voided" },
+    { "name": "QRIS deadline passed", "patch": { "status": "cancelled", "cancelled_by": "system", "qris": null }, "state": "final-qris-expired" },
+    { "name": "cash bill expired", "patch": { "status": "cancelled", "cancelled_by": "system", "payment_method": "cash", "qris": null }, "state": "final-cash-expired" },
+    { "name": "cancelled by the customer", "patch": { "status": "cancelled", "cancelled_by": "customer", "qris": null }, "state": "final-cancelled" },
+    { "name": "cancelled by the cashier", "patch": { "status": "cancelled", "cancelled_by": "cashier", "payment_method": "cash", "qris": null }, "state": "final-cancelled" },
+    {
+      "name": "QRIS money after the cancel",
+      "patch": { "status": "cancelled", "cancelled_by": "system", "qris": null, "late_payment": { "kind": "late_payment", "amount": 12000, "paid_at": 1100000, "payment_ref": "SIM-123", "status": "pending" } },
+      "state": "final-late-payment"
+    },
+    {
+      "name": "bill replaced by a new one",
+      "patch": { "status": "cancelled", "cancelled_by": "cashier", "payment_method": "cash", "qris": null, "replaced_by": "BBBBBBBBBBBBBBBBBBBBBB" },
+      "state": "final-replaced"
+    },
+    { "name": "cancelled without a reason", "patch": { "status": "cancelled", "qris": null }, "state": "final-unknown" }
+  ]
+}

@@ -1,0 +1,61 @@
+# Rust build artifacts
+/target/
+
+# Local runtime data, SQLite databases, backups, and uploads
+/data/
+/backups/
+/uploads/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Local environment files and secrets (never commit real keys or certs)
+.env
+.env.*
+!.env.example
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+credentials.json
+secrets.json
+
+# Test dependencies, logs, traces, coverage, and generated QA artifacts
+tests/e2e/node_modules/
+tests/e2e/results/
+tests/e2e/evidence/
+tests/e2e/playwright-report/
+tests/e2e/test-results/
+tests/e2e/REPORT.md
+tests/security/results/
+coverage/
+*.lcov
+*.log
+
+# Python caches (if helper scripts are run locally)
+__pycache__/
+*.pyc
+*.pyo
+
+# Local orchestration, editors, temporary files, and OS metadata
+.omc/
+.idea/
+.vscode/
+*.iml
+*.swp
+*.swo
+*~
+*.tmp
+*.temp
+*.bak
+.DS_Store
+._*
+Thumbs.db
+desktop.ini

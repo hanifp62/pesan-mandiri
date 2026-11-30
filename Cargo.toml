@@ -1,0 +1,103 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+default-members = ["crates/pos-server"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+license = "Apache-2.0"
+description = "Single-binary Rust + SQLite self-ordering POS for canteens and MSMEs (QR table menu, cashier, kitchen board, audio queue TV)."
+publish = false
+
+[workspace.dependencies]
+# internal crates
+pos-core = { path = "crates/pos-core" }
+pos-ui = { path = "crates/pos-ui" }
+pos-web-customer = { path = "crates/pos-web-customer" }
+pos-web-staff = { path = "crates/pos-web-staff" }
+pos-web-admin = { path = "crates/pos-web-admin" }
+pos-web-display = { path = "crates/pos-web-display" }
+
+# http stack
+axum = { version = "=0.8.9", features = ["macros", "multipart"] }
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "net", "signal", "sync", "time", "fs"] }
+tower = { version = "0.5.3", features = ["util", "limit"] }
+tower-http = { version = "=0.7.1", features = ["compression-gzip", "compression-br", "trace", "timeout", "limit", "set-header", "request-id", "sensitive-headers", "catch-panic"] }
+futures = { version = "0.3.34", default-features = false, features = ["std", "async-await"] }
+
+# html, serialization
+maud = { version = "=0.27.0", features = ["axum"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+
+# data
+sqlx = { version = "=0.9.1", default-features = false, features = ["runtime-tokio", "sqlite-bundled", "migrate", "macros"] }
+uuid = { version = "1.29.3", features = ["v4"] }
+time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
+
+# crypto, codes
+argon2 = "0.6.0"
+rand = "0.10.4"
+sha2 = "0.11.2"
+hex = "0.4.3"
+base64 = { version = "0.23.1", default-features = false, features = ["std"] }
+subtle = "2.6.1"
+zeroize = "1.9.2"
+qrcode = { version = "0.15.0", default-features = false, features = ["std", "svg"] }
+png = "0.18.1"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
+
+# text normalization (06 SEC-55; BUILD_SPEC 2.3 and OA-03)
+unicode-normalization = "0.1.26"
+unicode-properties = { version = "0.1.5", default-features = false, features = ["general-category"] }
+
+# outbound http (payment gateway); rustls with the aws-lc-rs provider, no openssl
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json"] }
+
+# assets
+rust-embed = { version = "8.14.0", features = ["mime-guess", "include-exclude"] }
+
+# observability, errors, config
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter", "json"] }
+thiserror = "2.0.21"
+anyhow = "1.0.105"
+dotenvy = "0.15.7"
+
+# tests only
+tempfile = "3.27.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+unwrap_used = "deny"
+expect_used = "warn"
+panic = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+print_stdout = "warn"
+print_stderr = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+await_holding_lock = "deny"
+
+# argon2/blake2 and sqlite are slow without optimization; keep debug tests fast.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+[profile.dev.package.libsqlite3-sys]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "unwind"

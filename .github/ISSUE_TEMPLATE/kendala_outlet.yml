@@ -1,0 +1,61 @@
+name: Laporkan Kendala di Outlet
+description: Laporkan masalah yang muncul saat memakai Pesan Mandiri di HP pembeli, kasir, dapur, TV, atau printer
+title: "[Kendala]: "
+labels: ["kendala"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ceritakan kendala yang Anda alami agar kami bisa segera membantu.
+        **Penting:** jangan pernah menuliskan PIN staf, kunci Midtrans, atau data pribadi pembeli di formulir ini.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Bagian yang Mengalami Kendala
+      options:
+        - Web Pelanggan di HP (Scan QR Meja / Pilih Menu)
+        - Pembayaran QRIS / Kode Tagihan Tunai
+        - Layar Kasir & Cetak Struk
+        - Papan Antrean Dapur
+        - Layar Monitor TV & Suara Panggilan
+        - Halaman Admin (Menu, Harga, Kartu QR, Laporan CSV)
+        - Pemasangan / Menjalankan Aplikasi
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: Apa yang Terjadi?
+      description: Jelaskan secara singkat kendala yang ditemui kasir, dapur, atau pembeli.
+      placeholder: "Contoh: Saat klik Cetak Struk di printer 58 mm, bagian kanan teks sedikit terpotong..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Urutan Kejadian
+      placeholder: |
+        1. Pembeli scan QR Meja 4 ...
+        2. Pilih menu ...
+        3. Kendala yang muncul ...
+    validations:
+      required: true
+
+  - type: input
+    id: device
+    attributes:
+      label: Perangkat yang Dipakai
+      placeholder: "Contoh: Laptop Kasir Windows 11, Tablet Android Chrome, Printer Thermal 58 mm"
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Pemeriksaan Keamanan
+      options:
+        - label: Saya memastikan laporan ini tidak memuat PIN asli, kunci Midtrans, atau data pribadi pelanggan.
+          required: true

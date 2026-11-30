@@ -1,0 +1,39 @@
+[package]
+name = "pos-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "pesan-mandiri"
+path = "src/main.rs"
+
+[dependencies]
+pos-core.workspace = true
+pos-ui.workspace = true
+pos-web-customer.workspace = true
+pos-web-staff.workspace = true
+pos-web-admin.workspace = true
+pos-web-display.workspace = true
+axum.workspace = true
+tokio.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+anyhow.workspace = true
+dotenvy.workspace = true
+rust-embed.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+pos-core = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+
+[lints]
+workspace = true

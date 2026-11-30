@@ -1,0 +1,35 @@
+name: Usulkan Kebutuhan Usaha / Fitur Baru
+description: Sampaikan fitur tambahan yang dapat mempermudah operasional UMKM, kantin, atau warung Anda
+title: "[Usulan]: "
+labels: ["usulan"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: Kebutuhan di Outlet Anda
+      description: Ceritakan situasi operasional sehari-hari yang ingin dibuat lebih mudah.
+      placeholder: "Contoh: Di kantin kami ada jam promo siang hari sehingga harga menu tertentu otomatis diskon..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Gambaran Fitur yang Diinginkan
+      placeholder: Jelaskan bagaimana kasir, dapur, atau pembeli akan menggunakannya.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target
+    attributes:
+      label: Bagian Utama yang Terkait
+      options:
+        - Pemesanan Pelanggan (HP / QR Meja)
+        - Kasir & Pembayaran
+        - Antrean Dapur
+        - Monitor TV & Suara
+        - Laporan Penjualan & Pengelolaan Menu
+        - Kemudahan Pemasangan & Backup
+    validations:
+      required: true

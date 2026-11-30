@@ -1,0 +1,116 @@
+name: Release Binaries
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+            bin: pesan-mandiri
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+            bin: pesan-mandiri
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+            bin: pesan-mandiri.exe
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@1f8379cb2091a9200c85680d75420b516ed9f483 # master
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Restore Rust cache
+        uses: Swatinem/rust-cache@83d5a47781daeeaf53896bb6b35824c91e1d3cb2 # v2.7.7
+
+      - name: Build release binary
+        run: cargo build --release -p pos-server --locked --target ${{ matrix.target }}
+
+      - name: Package Unix archive
+        if: matrix.archive == 'tar.gz'
+        shell: bash
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          set -euo pipefail
+          STAGE="pesan-mandiri-${TAG_NAME}-${TARGET}"
+          mkdir -p "dist/${STAGE}"
+          cp "target/${TARGET}/release/pesan-mandiri" "dist/${STAGE}/"
+          cp README.md LICENSE SECURITY.md .env.example docs/ops/panduan-mulai-umkm.md "dist/${STAGE}/"
+          tar -C dist -czf "dist/${STAGE}.tar.gz" "${STAGE}"
+
+      - name: Package Windows archive
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          $stage = "pesan-mandiri-$($env:TAG_NAME)-$($env:TARGET)"
+          New-Item -ItemType Directory -Force -Path "dist/$stage" | Out-Null
+          Copy-Item "target/$($env:TARGET)/release/pesan-mandiri.exe" "dist/$stage/"
+          Copy-Item "README.md", "LICENSE", "SECURITY.md", ".env.example", "docs/ops/panduan-mulai-umkm.md" "dist/$stage/"
+          Compress-Archive -Path "dist/$stage" -DestinationPath "dist/$stage.zip"
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # v4.4.0
+        with:
+          name: release-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release archives
+        uses: actions/download-artifact@6b208ae046db98c579e843aa6e9af5b4ef33290f # v4.1.7
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum pesan-mandiri-* > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@c062e08bd532515e7ef816fc07d09b4465fec19f # v2.2.1
+        with:
+          generate_release_notes: true
+          files: |
+            dist/pesan-mandiri-*.tar.gz
+            dist/pesan-mandiri-*.zip
+            dist/SHA256SUMS.txt

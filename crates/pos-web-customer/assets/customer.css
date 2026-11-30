@@ -1,0 +1,147 @@
+/* Pesan Mandiri customer surface (BUILD_SPEC 9.2, ui contract 12): page layout only, built on the
+   pos-ui tokens and components; no 9.1 variable is redefined (the two below are new names). Mobile
+   first for 320 to 430 px with 44 px targets (48 px for primary rows); from 640 px one column. */
+
+body { --cs-line: 1px solid var(--c-border-subtle); --cs-pad: var(--space-md) var(--space-lg); }
+.page-pad { padding-inline: var(--space-lg); }
+.order-doc, .receipt, .checkout { padding-top: var(--space-lg); }
+
+/* ---- cards: one region per object (law of common region) ---- */
+.cart-line, .history-entry, .outlet-link, .notify-panel, .order-details, .payee, .bill-panel, .opt {
+  border: var(--cs-line); border-radius: var(--radius-lg); background: var(--c-surface);
+}
+.cart-line, .history-entry, .outlet-link, .notify-panel, .payee { padding: var(--cs-pad); }
+/* Links that read as objects, not as inline links. */
+.cat-chip, .history-entry, .outlet-link { color: var(--c-ink); text-decoration: none; }
+
+/* ---- C1 menu: sticky category chips, sections, cart bar ---- */
+.menu-banners .banner { margin-top: var(--space-md); }
+.cat-nav {
+  position: sticky; top: var(--header-h); z-index: var(--z-sticky); display: flex; align-items: center;
+  gap: var(--space-sm); min-height: var(--chips-h); padding: var(--space-xs) var(--space-lg); overflow-x: auto;
+  background: var(--c-canvas); border-bottom: var(--cs-line);
+}
+.cat-chip {
+  flex: none; display: flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-lg);
+  border: 1px solid var(--c-border-control); border-radius: var(--radius-pill); background: var(--c-surface);
+  font-weight: 600; white-space: nowrap;
+}
+.cat-chip[aria-current] { border-color: var(--c-selected); background: var(--c-selected); color: var(--c-on-selected); }
+.menu-section { padding-top: var(--space-xl); }
+.menu-section-title { margin-bottom: var(--space-md); font-size: var(--fs-heading-md); }
+[tabindex="-1"]:focus { outline: 0; }
+/* On the menu, menu.js moves #toast-region into the bottom bar on screen: a toast rises right
+   above the cart or pay bar wherever it rests, never over its button (10.0). */
+main .toast-region { position: absolute; bottom: calc(100% + var(--space-lg)); }
+.is-read-only .item-card-add, .in-checkout .cart-bar { display: none; }
+.cart-bar, .checkout-bar {
+  position: sticky; bottom: 0; z-index: var(--z-sticky); background: var(--c-surface); border-top: var(--cs-line);
+  padding: var(--space-sm) var(--space-lg) calc(var(--space-sm) + env(safe-area-inset-bottom)); box-shadow: var(--shadow-1);
+}
+.cart-bar-btn { justify-content: space-between; }
+/* A message banner built by msg.js has no icon column: one column, actions full width. */
+.banner-plain { display: block; }
+.banner-plain .btn { width: 100%; }
+.cart-bar-info { font-weight: 600; text-align: center; }
+.landing-lead { display: flex; gap: var(--space-sm); }
+
+/* ---- C2 item sheet ---- */
+.sheet-photo { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: var(--radius-lg); }
+.sheet-price, .pay-row, .receipt-outlet, .history-code { font-size: var(--fs-heading-md); font-weight: 700; }
+.sheet-hint:empty { display: none; }
+/* An empty live region leaves the flow but stays in the accessibility tree (never display: none),
+   so its first message is still announced. */
+[role=status]:empty, [aria-live]:empty { position: absolute; }
+.opt-req, .opt-price, .opt:has(:disabled) { color: var(--c-muted); }
+/* One card per option (the card rule above), 8 px apart in their .stack-sm fieldset: DESIGN 4.2
+   keeps adjacent targets at least 8 px apart. The sheet body starts 8 px below the header, so an
+   option scrolled up under it never touches the close button either. */
+.opt { display: flex; align-items: center; gap: var(--space-md); min-height: var(--target-primary); padding: 0 var(--space-md); }
+.sheet-body { margin-top: var(--space-sm); }
+.opt input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--c-action); }
+.opt-name { flex: 1; }
+
+/* ---- C3 checkout ---- */
+/* Rows and lists use the pos-ui .cluster and .stack utilities in the markup. */
+.checkout-head, .page-head { margin-left: calc(-1*var(--space-sm)); }
+.choice-row, [data-pay], .hero-wrap { display: grid; gap: var(--space-sm); }
+.cart-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs) var(--space-md); }
+.cart-line-name, .checkout-context, .hero-context, .history-outlet, .pay-status, .deadline { font-weight: 600; }
+.cart-line-alert { color: var(--color-semantic-danger-text); font-weight: 600; }
+.cart-line-actions { grid-column: 1/-1; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm); }
+.checkout-bar { margin-inline: calc(-1 * var(--space-lg)); }
+
+/* ---- C4 QRIS, C5 cash bill ---- */
+.pay-amount-value { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 700; }
+.payee-name { font-weight: 700; }
+.how-to { padding-left: 1.4em; }
+.time-warning { display: none; color: var(--color-semantic-warning-text); font-weight: 600; }
+.countdown.is-warning+.time-warning { display: block; }
+.bill-panel { display: grid; justify-items: center; gap: var(--space-md); padding: var(--space-lg); background: var(--color-qr-bg); }
+.bill-qr { width: min(224px, 100%); height: auto; }
+/* Offline lines (02 c1, c4, c5.offline): shown while the browser is offline (.is-offline from the
+   page module) and, for .when-down, while the pos-ui connection banner is up (reconnecting). */
+.when-offline { display: none; }
+.is-offline .when-offline, .conn-banner:not([hidden])~* .when-down { display: block; }
+.exit-actions, .clear-history { margin-top: var(--space-xl); }
+
+/* ---- C6 tracking, C7 final, C9 receipt ---- */
+.hero-wrap { justify-items: center; text-align: center; }
+.proof summary, .order-details>summary { display: flex; align-items: center; min-height: var(--target-primary); font-weight: 600; cursor: pointer; }
+.order-details>summary { padding-inline: var(--space-lg); }
+.order-lines { padding: var(--cs-pad); }
+.order-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); }
+.order-line-main { display: grid; }
+.order-details .totals { border: 0; background: none; }
+.proof-list, .receipt-meta { display: grid; gap: var(--space-xs); margin: var(--space-sm) 0 0; }
+.proof-list dt, .receipt-meta dt { color: var(--c-muted); }
+.proof-list dd, .receipt-meta dd { margin: 0; font-weight: 600; }
+.receipt-actions { justify-content: flex-end; }
+.receipt-status { flex-basis: 100%; text-align: right; }
+.receipt-lines { width: 100%; border-collapse: collapse; }
+.receipt-lines th, .receipt-lines td { padding: var(--space-xs); padding-left: 0; border-bottom: var(--cs-line); text-align: left; vertical-align: top; }
+.receipt-lines .num:last-child { text-align: right; }
+
+/* ---- C8 history, landing, recovery, privacy ---- */
+.history { width: 100%; max-width: 560px; }
+.history-entry { display: grid; gap: var(--space-2xs); }
+.outlet-link { min-height: var(--target-primary); border-color: var(--c-border-control); font-weight: 600; }
+.menu-help, .recovery, .privacy { padding-block: var(--space-xl); }
+
+/* ---- 640 px and up: the menu centres at 960 px, everything else at 560 px ---- */
+@media (min-width: 640px) {
+  .menu-banners, .menu-sections { max-width: 960px; margin-inline: auto; }
+  .cat-nav { padding-inline: max(var(--space-lg), calc(50% - 480px + var(--space-lg))); }
+  .checkout, .order-doc, .receipt, .privacy, .recovery, .cart-bar>* { max-width: 560px; margin-inline: auto; }
+  .choice-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-height: 480px) { .cat-nav { top: 0; } }
+
+/* ---- reflow at 200 % zoom on a 360 px phone (180 CSS px, BUILD_SPEC C1 AC); the shell, banner,
+   totals and countdown rules of that width live in pos-ui components.css ---- */
+h1, h2 { overflow-wrap: anywhere; }
+.scroll-x { overflow-x: auto; }
+@media (max-width: 240px) {
+  .cat-nav { position: static; }
+  .item-card-media { display: none; }
+  .step { grid-template-columns: 32px 1fr; }
+  .step-time { grid-column: 2; }
+  .item-card { grid-template: "body" "foot" / 1fr; }
+  /* The cart bar and a cart line wrap instead of widening the page (WCAG 1.4.10). */
+  .cart-bar-btn { flex-wrap: wrap; justify-content: center; padding-inline: var(--space-sm); }
+  .cart-line { grid-template-columns: 1fr; }
+  .cart-line, .history-entry { padding: var(--space-xs); }
+  .cart-line .stepper { gap: var(--space-xs); }
+  .cart-line .stepper-value { width: 2.5rem; }
+  /* A status chip wraps (C8: "Menunggu Dapur" in a history card is wider than its 180 px page). */
+  .chip { white-space: normal; }
+}
+/* The receipt on 58 mm paper (10.1 C9): nothing clipped, no number broken over two lines. */
+@media print {
+  .receipt { font-size: 12px; }
+  .page-pad { padding-inline: 0; }
+  .scroll-x { overflow: visible; }
+  .receipt :is(.num, .code) { white-space: nowrap; }
+}
+/* Forced colors drop the fill of the current chip: the underline keeps it apart (DESIGN 7.2). */
+@media (forced-colors: active) { .cat-chip[aria-current] { text-decoration: underline 2px; } }

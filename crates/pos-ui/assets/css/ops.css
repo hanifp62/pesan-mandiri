@@ -1,0 +1,1238 @@
+/* Pesan Mandiri operational layer (pos-ui, BUILD_SPEC 9.2 split): everything staff, admin and
+   TV pages need on top of fonts, tokens, base and components. The staff, bare-staff and display
+   shells link it right after components.css; customer pages never download it (13.4 CSS
+   budget). Contents: the staff and TV token additions, dark-theme variants of the shared
+   components, the kitchen's filled buttons, money and PIN fields, kbd, PIN pad, catalog tiles,
+   admin rows, data table, kitchen ticket, staff shell, display shell, device dialogs and staff
+   print rules. Tokens only; no raw colors. Served minified (assets::served_body). */
+
+/* ==== BUILD_SPEC 9.1, staff and TV tiers (verbatim; moved out of tokens.css) ==== */
+/* Tier 2: roles, dark (staff surfaces and TV only; the storefront is light only) */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-platform-bg: var(--pm-platform-dark-bg);
+  --color-platform-surface: var(--pm-platform-dark-surface);
+  --color-platform-surface-raised: var(--pm-platform-dark-surface-raised);
+  --color-platform-ink: var(--pm-platform-dark-ink);
+  --color-platform-muted: var(--pm-platform-dark-muted);
+  --color-platform-secondary: var(--pm-platform-dark-muted);
+  --color-platform-border-subtle: var(--pm-platform-dark-surface-raised);
+  --color-platform-border-control: var(--pm-platform-dark-border-control);
+  --color-platform-border-control-raised: var(--pm-platform-dark-border-control-raised);
+  --color-platform-primary: var(--pm-platform-dark-primary);
+  --color-platform-on-primary: var(--pm-platform-ink);
+  --color-focus: var(--pm-platform-dark-focus);
+  --color-semantic-success: var(--pm-semantic-success-dark);
+  --color-semantic-success-chip-bg: var(--pm-semantic-success-bright);
+  --color-semantic-success-chip-ink: var(--pm-platform-dark-bg);
+  --color-semantic-success-text: var(--pm-semantic-success-bright);
+  --color-semantic-warning-chip-bg: var(--pm-semantic-warning-tv);
+  --color-semantic-warning-chip-ink: var(--pm-platform-dark-bg);
+  --color-semantic-warning-text: var(--pm-semantic-warning-tv);
+  --color-semantic-danger: var(--pm-semantic-danger-strong);
+  --color-semantic-danger-chip-bg: var(--pm-semantic-danger-strong);
+  --color-semantic-danger-chip-ink: var(--pm-white);
+  --color-semantic-danger-text: var(--pm-semantic-danger-bright);
+  --color-semantic-info-chip-bg: var(--pm-platform-dark-focus);
+  --color-semantic-info-chip-ink: var(--pm-platform-dark-bg);
+  --color-identifier-bg: var(--pm-platform-dark-ink);
+  --color-identifier-ink: var(--pm-platform-dark-bg);
+  --color-chart-series-1: var(--pm-chart-series-1-dark);
+  --color-chart-cash: var(--pm-chart-cash-dark);
+  --color-chart-qris: var(--pm-chart-qris-dark);
+  --color-chart-grid: var(--pm-platform-dark-surface-raised);
+  --color-chart-axis: var(--pm-platform-dark-border-control);
+  --color-chrome-edge: var(--pm-platform-dark-surface-raised);
+  --shadow-1: none;
+}
+.surface-staff,
+.surface-display {
+  --c-canvas: var(--color-platform-bg);
+  --c-header: var(--color-platform-surface);
+  --c-surface: var(--color-platform-surface);
+  --c-surface-raised: var(--color-platform-surface-raised);
+  --c-ink: var(--color-platform-ink);
+  --c-muted: var(--color-platform-muted);
+  --c-secondary: var(--color-platform-secondary);
+  --c-border-subtle: var(--color-platform-border-subtle);
+  --c-border-control: var(--color-platform-border-control);
+  --c-action: var(--color-platform-primary);
+  --c-on-action: var(--color-platform-on-primary);
+  --c-action-text: var(--color-platform-primary);
+  --c-focus: var(--color-focus);
+  --c-identifier-bg: var(--color-identifier-bg);
+  --c-identifier-ink: var(--color-identifier-ink);
+}
+/* 04 3.6 light-TV fixes: borders on the page use #667085; the amber card gets a 2 px #B45309 edge (tv.css) */
+[data-theme="light"] .surface-display { --c-border-control: var(--pm-platform-secondary); }
+/* ==== end of the 9.1 staff and TV tiers ==== */
+
+/* ---------------------------------------------------------------- token additions (staff, admin, TV) */
+:root {
+  --rail-w: 88px;                       /* staff rail from 640 px (03 S1) */
+  --sidebar-w: 240px;                   /* admin sidebar from 1024 px (9.2, DESIGN 4.1) */
+  --color-semantic-on-info: var(--pm-white);
+  --color-semantic-info-accent: var(--pm-semantic-info);           /* icon or edge on a tinted surface */
+  --color-semantic-success-accent: var(--pm-semantic-success);
+  --color-semantic-warning-accent: var(--pm-semantic-warning-strong);
+  --color-semantic-danger-accent: var(--pm-semantic-danger);
+  --color-accent-soft-ops: var(--pm-semantic-info-bg);              /* monogram tile on staff surfaces */
+  --color-on-accent-soft-ops: var(--pm-semantic-info-ink);
+  --color-tv-banner-bg: var(--pm-semantic-warning-bg);              /* 04 3.10 reconnect banner */
+  --color-tv-banner-ink: var(--pm-semantic-warning-ink);
+  --color-sla-critical-bg: var(--pm-semantic-danger-strong);        /* kitchen ticket band past the SLA */
+  --color-sla-critical-ink: var(--pm-white);
+}
+/* Dark (03 2.1 measured: bright accents on the dark surfaces) */
+[data-theme="dark"] {
+  --color-semantic-info-accent: var(--pm-platform-dark-focus);
+  --color-semantic-success-accent: var(--pm-semantic-success-bright);
+  --color-semantic-warning-accent: var(--pm-semantic-warning-tv);
+  --color-semantic-danger-accent: var(--pm-semantic-danger-bright);
+  --color-accent-soft-ops: var(--pm-platform-dark-surface-raised);
+  --color-on-accent-soft-ops: var(--pm-platform-dark-ink);
+  /* danger text on the raised layer #334155: 5.6:1 (#F87171 there is 3.78:1) */
+  --color-semantic-danger-text-raised: color-mix(in srgb, var(--pm-semantic-danger-bright) 60%, var(--pm-white));
+}
+/* Tier 3 of the staff and TV surfaces: soft accent tiles and selected states */
+.surface-staff,
+.surface-display {
+  --c-accent-soft: var(--color-accent-soft-ops);
+  --c-on-accent-soft: var(--color-on-accent-soft-ops);
+  --c-selected: var(--color-platform-primary);
+  --c-on-selected: var(--color-platform-on-primary);
+}
+/* Raised layers in dark mode (dialogs, drawers): #64748B on #334155 is 2.18:1, so controls on a
+   raised surface use the raised border (#94A3B8, 4.04:1; 03 2.1). The light value is the same as
+   the normal border, so the rule is harmless in light mode. */
+.surface-staff .is-raised,
+.surface-staff dialog,
+.surface-display dialog {
+  --c-border-control: var(--color-platform-border-control-raised);
+}
+/* The same layers in dark mode take the lighter danger text, so a danger-ghost action
+   ("Batalkan") and a field error inside a dialog or sheet keep 4.5:1 (WCAG 1.4.3). */
+[data-theme="dark"] .is-raised,
+[data-theme="dark"] dialog {
+  --color-semantic-danger-text: var(--color-semantic-danger-text-raised);
+}
+/* TV (04 3.1 to 3.6): 1 fu = 1% of the 16:9 stage width; the outlet's safe margin (0, 2.5 or 5%)
+   shrinks the stage through --tv-safe-scale (1 - 2 x margin), set from JS. */
+.surface-display {
+  --fu: calc(min(1vw, 1.7778vh) * var(--tv-safe-scale, 1));
+  --c-call-bg: var(--color-live-call-bg);
+  --c-call-ink: var(--color-live-call-ink);
+  --c-call-edge: var(--color-live-call-bg);
+  --c-connected: var(--pm-semantic-success-bright);
+}
+/* 04 3.6 light TV: the amber card gets its 2 px #B45309 edge, the connected dot darkens. */
+[data-theme="light"] .surface-display {
+  --c-call-edge: var(--color-live-call-edge);
+  --c-connected: var(--pm-semantic-success);
+}
+
+/* ---------------------------------------------------------------- kitchen buttons ("Mulai Siapkan", "Tandai Siap") */
+.btn-success {
+  --btn-bg: var(--color-semantic-success);
+  --btn-ink: var(--color-semantic-on-success);
+  --btn-edge: var(--color-semantic-success);
+  --btn-hover: var(--btn-bg);
+}
+.btn-info {
+  --btn-bg: var(--color-semantic-info);
+  --btn-ink: var(--color-semantic-on-info);
+  --btn-edge: var(--color-semantic-info);
+  --btn-hover: var(--btn-bg);
+}
+/* As .btn-primary and .btn-danger (components.css): hover moves away from the white label
+   ("Tandai Siap" on #16845B kept 3.95:1 with the ink mix). */
+@supports (color: rgb(from red r g b)) {
+  .btn-success,
+  .btn-info {
+    --btn-hover: rgb(from var(--btn-ink) calc(255 - r) calc(255 - g) calc(255 - b));
+  }
+}
+.btn-success:focus-visible,
+.btn-info:focus-visible {
+  box-shadow: 0 0 0 2px var(--c-surface) inset;
+}
+
+/* ---------------------------------------------------------------- staff-only variants and utilities */
+/* No customer page uses these, so they left components.css and base.css (13.4 customer CSS
+   budget): the 48 px icon button, the free-standing spinner, select_field and seven utilities. */
+.btn-icon.btn-lg,
+.btn-icon.btn-primary {
+  width: var(--target-primary);
+  height: var(--target-primary);
+}
+.spinner.is-active {
+  display: inline-block;
+  animation: pm-spin calc(4 * var(--motion-highlight)) var(--ease-standard) 10;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner.is-active {
+    animation: none;
+    border-right-color: currentColor;
+    border-style: dotted;
+  }
+}
+/* select_field: the box of .input (components.css). */
+.select {
+  width: 100%;
+  min-height: var(--target-primary);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.select:focus-visible {
+  outline-offset: 0;
+  border-color: var(--c-focus);
+}
+.select[aria-invalid="true"] {
+  border-width: 2px;
+  border-color: var(--color-semantic-danger-text);
+}
+.select:disabled {
+  opacity: 0.6;
+}
+.text-ui-label {
+  font-size: var(--fs-ui-label);
+  line-height: var(--lh-ui-label);
+  font-weight: var(--fw-ui-label);
+}
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+.container-narrow {
+  max-width: 560px;
+}
+.surface-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-lg);
+}
+.divider {
+  border: 0;
+  border-top: 1px solid var(--c-border-subtle);
+  margin: 0;
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.icon-xl {
+  width: 48px;
+  height: 48px;
+}
+
+/* ---------------------------------------------------------------- counts, figures, keys */
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 var(--space-xs);
+  border-radius: var(--radius-pill);
+  background: var(--c-identifier-bg);
+  color: var(--c-identifier-ink);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.figure-cash {
+  font-size: var(--fs-figure-cash);
+  line-height: var(--lh-figure-cash);
+  font-weight: var(--fw-figure-cash);
+  font-variant-numeric: tabular-nums;
+}
+.figure-kpi {
+  font-size: var(--fs-figure-kpi);
+  line-height: var(--lh-figure-kpi);
+  font-weight: var(--fw-figure-kpi);
+  font-variant-numeric: tabular-nums;
+}
+kbd {
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: 600;
+  padding: 0 var(--space-xs);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-sm);
+}
+/* TV setting "Kurangi gerak" (tv_reduce_motion = on) on top of the OS preference. */
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ---------------------------------------------------------------- dark variants of shared components */
+/* Banners: tinted surfaces instead of saturated fills (calmer for a kitchen at night); the
+   accent stays on the border and icon, the text stays at full ink contrast. */
+[data-theme="dark"] .banner {
+  --banner-bg: color-mix(in srgb, var(--banner-accent, var(--c-border-control)) 14%, var(--c-surface));
+  --banner-ink: var(--c-ink);
+  border-color: var(--banner-accent, var(--c-border-control));
+}
+[data-theme="dark"] .banner-info {
+  --banner-accent: var(--color-semantic-info-accent);
+}
+[data-theme="dark"] .banner-success {
+  --banner-accent: var(--color-semantic-success-accent);
+}
+[data-theme="dark"] .banner-warning {
+  --banner-accent: var(--color-semantic-warning-accent);
+}
+[data-theme="dark"] .banner-danger {
+  --banner-accent: var(--color-semantic-danger-accent);
+}
+[data-theme="dark"] .banner > .icon {
+  color: var(--banner-accent, var(--c-border-control));
+}
+/* 04 3.10: the TV reconnect banner keeps #FEF3C7 / #78350F (amber is reserved for the call). */
+.surface-display .banner-warning,
+[data-theme="dark"] .surface-display .banner-warning,
+[data-theme="dark"].surface-display .banner-warning {
+  --banner-bg: var(--color-tv-banner-bg);
+  --banner-ink: var(--color-tv-banner-ink);
+  border-color: var(--color-tv-banner-bg);
+}
+[data-theme="dark"] .surface-display .banner-warning > .icon {
+  color: var(--color-tv-banner-ink);
+}
+[data-theme="dark"] .state-error .state-icon {
+  background: color-mix(in srgb, var(--color-semantic-danger-accent) 16%, var(--c-surface));
+  color: var(--color-semantic-danger-accent);
+}
+[data-theme="dark"] .toast {
+  border: 1px solid var(--color-platform-border-control-raised);
+  background: var(--c-surface-raised);
+  color: var(--c-ink);
+}
+[data-theme="dark"] .toast .btn {
+  --btn-ink: var(--c-ink);
+}
+
+/* ---------------------------------------------------------------- skeleton shapes of the board */
+.skel-board {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.skel-ticket {
+  height: 180px;
+  border-radius: var(--radius-lg);
+}
+
+/* ---------------------------------------------------------------- money, PIN and file fields */
+.input-affix {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+}
+.input-affix:focus-within {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 0;
+}
+.input-affix .input {
+  border: 0;
+  min-width: 0;
+}
+.input-affix .input:focus-visible {
+  outline: none;
+}
+.input-affix-text {
+  display: flex;
+  align-items: center;
+  padding-left: var(--space-md);
+  color: var(--c-muted);
+  font-weight: 600;
+}
+.input-money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.input-affix .btn {
+  flex: none;
+  margin-inline-start: var(--target-gap);
+  white-space: nowrap;
+  border: 0;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+}
+/* The field inside the box has no border of its own, so the box shows the error state. */
+.input-affix:has(> .input[aria-invalid="true"]) {
+  border-width: 2px;
+  border-color: var(--color-semantic-danger-text);
+}
+.input-affix [data-reveal-show],
+.input-affix [data-reveal-hide] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+/* Photo picker (S5, DESIGN 7.7): the native input stays in the tab order but is drawn by its
+   "Pilih Foto" label, and ops.js writes the chosen name, so the browser's own words ("Choose
+   File", "No file chosen") never show. Focus and error states move to the label. */
+.file-picker {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--target-gap);
+}
+.input-file {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+}
+.file-button {
+  cursor: pointer;
+}
+.input-file:focus-visible + .file-button {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.input-file[aria-invalid="true"] + .file-button {
+  border-width: 2px;
+  border-color: var(--color-semantic-danger-text);
+}
+.input-file:disabled + .file-button {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.file-name {
+  min-width: 0;
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- switch refinements (03 2.3) */
+/* The switch itself (track, knob, checked state, forced colors) is in components.css, so the
+   customer C6 switch_plain is styled too. Staff and admin pages (mouse and keyboard desks) add
+   the pointer over the knob, the label weight, the disabled state and the state words of
+   toggle_switch ("Ada" / "Habis"): only one word shows at a time, next to the knob position, so
+   the state is never the color alone. */
+.switch-input {
+  cursor: pointer;
+}
+.switch-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.switch-text {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.switch-label {
+  font-weight: 600;
+}
+.switch-state {
+  font-size: var(--fs-ui-label);
+  font-weight: 700;
+}
+.switch-state-on {
+  display: none;
+  color: var(--color-semantic-success-text);
+}
+.switch-state-off {
+  color: var(--c-muted);
+}
+.switch-input:checked ~ .switch-text .switch-state-on {
+  display: inline;
+}
+.switch-input:checked ~ .switch-text .switch-state-off {
+  display: none;
+}
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  min-height: var(--target-primary);
+}
+.switch-row .switch-text {
+  order: -1;
+  margin-right: auto;
+}
+
+/* ---------------------------------------------------------------- device dialogs (Preferensi Perangkat, Ganti PIN) */
+.pref-group {
+  display: grid;
+  gap: var(--space-sm);
+}
+.pref-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+}
+.pref-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--target-min);
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pref-option:has(:checked) {
+  border: 2px solid var(--c-action);
+  padding: calc(var(--space-xs) - 1px) calc(var(--space-md) - 1px);
+}
+.pref-option input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--c-action);
+}
+.pref-range {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--target-min);
+}
+.pref-range input[type="range"] {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: var(--target-min);
+  margin: 0;
+  accent-color: var(--c-action);
+}
+.pref-range output {
+  min-width: 4ch;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+/* ---------------------------------------------------------------- PIN pad (03 S0) */
+.pinpad {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  gap: var(--target-gap);
+  justify-content: center;
+}
+.pinpad-key {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: var(--radius-sm);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pinpad-key.is-action {
+  font-size: var(--fs-ui-label);
+}
+.pin-input {
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------------------------------------------------------- staff catalog tiles and admin rows */
+.item-tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-sm);
+}
+.item-tile {
+  display: grid;
+  align-content: space-between;
+  gap: var(--space-sm);
+  min-height: 88px;
+  width: 100%;
+  padding: var(--space-md);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: start;
+}
+.item-tile-name {
+  font-weight: 700;
+  line-height: 1.3;
+}
+/* A sold-out tile dims its name and price, never its "Habis" chip: inside a 0.6-opacity tile
+   the chip fell to 3.24:1 (DESIGN 7.3 asks 4.5:1 or more; at full opacity it is 7.60:1). */
+.item-tile:disabled :is(.item-tile-name, .price, .text-caption) {
+  opacity: 0.45;
+}
+/* Phones: the availability chip and "Ubah" drop under the name, so a long menu name keeps
+   its width at 320 px; from 640 px they sit on the right of the row. */
+.item-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-xs) var(--space-md);
+  min-height: 56px;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--c-border-subtle);
+}
+.item-row > :first-child {
+  grid-row: span 2;
+}
+@media (min-width: 640px) {
+  .item-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-md);
+  }
+  .item-row > :first-child {
+    grid-row: auto;
+  }
+}
+.item-row img {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+}
+.item-row-name {
+  font-weight: 600;
+}
+.item-row-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* ---------------------------------------------------------------- data table (03 2.3) */
+/* position: relative makes the scroll box the containing block of .sr-only text in the cells, which
+   would otherwise escape the overflow and widen the page (636 px at 360 px, /staff/laporan). */
+.table-wrap {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.table {
+  width: 100%;
+  font-size: var(--fs-ui-label);
+}
+.table caption {
+  padding: var(--space-md) var(--space-lg);
+  text-align: start;
+  font-weight: 700;
+  font-size: 1rem;
+}
+.table th,
+.table td {
+  height: 48px;
+  padding: var(--space-sm) var(--space-lg);
+  border-top: 1px solid var(--c-border-subtle);
+  text-align: start;
+  vertical-align: middle;
+}
+.table th {
+  position: sticky;
+  top: 0;
+  background: var(--c-surface);
+  color: var(--c-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.table .num,
+.table .is-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.table tbody tr:hover {
+  background: color-mix(in srgb, var(--c-ink) 4%, transparent);
+}
+
+/* ---------------------------------------------------------------- kitchen ticket (DESIGN 7.5, 03 S4.3) */
+.ticket {
+  --band-bg: transparent;
+  --band-ink: var(--c-ink);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  overflow: hidden;
+}
+.ticket-head {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  background: var(--band-bg);
+  color: var(--band-ink);
+}
+.ticket-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+.ticket-code {
+  color: inherit;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  font-size: var(--fs-display);
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ticket-timer {
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ticket-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  font-weight: 600;
+}
+.ticket-sla {
+  display: none;
+  align-items: center;
+  gap: var(--space-xs);
+  font-weight: 700;
+}
+.ticket.sla-warn {
+  --band-bg: var(--color-semantic-warning-chip-bg);
+  --band-ink: var(--color-semantic-warning-chip-ink);
+}
+.ticket.sla-crit {
+  --band-bg: var(--color-sla-critical-bg);
+  --band-ink: var(--color-sla-critical-ink);
+}
+.ticket.sla-warn .ticket-sla-warn,
+.ticket.sla-crit .ticket-sla-crit {
+  display: inline-flex;
+}
+.ticket-body {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-top: 1px solid var(--c-border-subtle);
+}
+.ticket-lines {
+  display: grid;
+  gap: var(--space-sm);
+  list-style: none;
+}
+.ticket-line-name {
+  font-size: 1.125rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.ticket-line-options {
+  color: var(--c-muted);
+  font-weight: 700;
+}
+.ticket-note {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-note-bg);
+  color: var(--color-note-ink);
+  max-width: none;
+}
+.ticket-note-label {
+  font-size: var(--fs-ui-label);
+  font-weight: 700;
+}
+.ticket-foot {
+  display: grid;
+  gap: var(--target-gap);
+  padding: 0 var(--space-md) var(--space-md);
+}
+/* 10.2 S4 overflow menu (kitchen_ticket_overflow): "Lainnya" is a 44 px button at the end of
+   the foot; its actions open in the ticket as 44 px block buttons, 8 px apart. */
+.ticket-more {
+  text-align: end;
+}
+.ticket-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.ticket-more > summary::-webkit-details-marker {
+  display: none;
+}
+.ticket-more[open] > summary .icon {
+  transform: rotate(180deg);
+}
+.ticket-more-panel {
+  display: grid;
+  gap: var(--target-gap);
+  margin-top: var(--target-gap);
+}
+.ticket.is-new {
+  animation: pm-ticket-in var(--motion-highlight) var(--ease-standard);
+}
+@keyframes pm-ticket-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.ticket-void {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-md);
+  background: var(--color-sla-critical-bg);
+  color: var(--color-sla-critical-ink);
+}
+.ticket-void-title {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.ticket.is-void .ticket-lines {
+  text-decoration: line-through;
+  opacity: 0.8;
+}
+
+/* ---------------------------------------------------------------- shells: staff (03 S1) */
+.ss-layout {
+  display: block;
+  min-height: 100dvh;
+}
+.ss-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+}
+.ss-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  min-height: var(--header-h);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--c-border-subtle);
+  background: var(--c-header);
+  box-shadow: var(--shadow-1);
+}
+.ss-heading {
+  display: grid;
+  min-width: 0;
+  margin-right: auto;
+}
+.ss-title {
+  font-size: var(--fs-heading-lg);
+  line-height: var(--lh-heading-lg);
+}
+.ss-outlet {
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ss-context,
+.ss-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.ss-clock {
+  font-weight: 600;
+  font-size: var(--fs-ui-label);
+  font-variant-numeric: tabular-nums;
+}
+.conn-chip.is-pending {
+  visibility: hidden;
+}
+.conn-chip [data-conn-icon] {
+  display: inline-flex;
+}
+.ss-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-lg) var(--space-lg) calc(var(--space-3xl) + var(--bar-h));
+}
+.ss-main:focus {
+  outline: none;
+}
+.ss-rail {
+  display: none;
+}
+.ss-nav-list {
+  display: grid;
+  gap: var(--target-gap);
+  list-style: none;
+}
+.ss-nav-link {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--space-2xs);
+  min-height: 72px;
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  color: var(--c-ink);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  text-decoration: none;
+  text-align: center;
+}
+.ss-nav-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  max-width: 100%;
+  height: 32px;
+  border-radius: var(--radius-pill);
+}
+.ss-nav-link[aria-current="page"] {
+  font-weight: 700;
+}
+.ss-nav-link[aria-current="page"] .ss-nav-icon {
+  background: var(--c-selected);
+  color: var(--c-on-selected);
+}
+.ss-nav-link:hover .ss-nav-icon {
+  background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+}
+.ss-nav-link[aria-current="page"]:hover .ss-nav-icon {
+  background: var(--c-selected);
+}
+.ss-nav-link .count-badge {
+  position: absolute;
+  top: var(--space-xs);
+  right: var(--space-xs);
+}
+.ss-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  padding: var(--space-2xs) var(--space-xs) env(safe-area-inset-bottom);
+  border-top: 1px solid var(--c-border-subtle);
+  background: var(--c-header);
+  box-shadow: var(--shadow-1);
+}
+.ss-bottom .ss-nav-link {
+  min-height: 60px;
+}
+/* On the phone bar the badge sits on its icon's top right corner, as on the rail, not in the
+   corner of the half-width link (UX-20): the icon's grid cell is its containing block, and the
+   56 px icon puts the badge 18 px inside its right edge. */
+.ss-bottom .ss-nav-link .count-badge {
+  grid-area: 1 / 1;
+  top: calc(-1 * var(--space-xs));
+  right: auto;
+  left: calc(50% + 10px);
+}
+.ss-more {
+  position: relative;
+}
+.ss-more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.ss-more > summary::-webkit-details-marker {
+  display: none;
+}
+.ss-more-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-sm));
+  display: grid;
+  gap: var(--space-sm);
+  min-width: 220px;
+  padding: var(--space-sm);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface-raised);
+  box-shadow: var(--shadow-2);
+}
+.ss-menu-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: var(--target-min);
+  padding: var(--space-sm) var(--space-md);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--c-ink);
+  font-weight: 600;
+  text-decoration: none;
+  text-align: start;
+  width: 100%;
+}
+.ss-menu-link:hover {
+  background: color-mix(in srgb, var(--c-ink) 8%, transparent);
+}
+.ss-user {
+  position: relative;
+}
+.ss-user > summary {
+  list-style: none;
+}
+.ss-user > summary::-webkit-details-marker {
+  display: none;
+}
+/* Menu rows keep 8 px between adjacent targets (10.0), here and in the "Lainnya" panel. */
+.ss-user-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-sm));
+  z-index: var(--z-banner);
+  display: grid;
+  gap: var(--space-sm);
+  width: min(300px, calc(100vw - 2 * var(--space-lg)));
+  padding: var(--space-sm);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface-raised);
+  box-shadow: var(--shadow-2);
+}
+.ss-user-who {
+  display: grid;
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--c-border-subtle);
+}
+.ss-user-name {
+  font-weight: 700;
+}
+.ss-user-role {
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+}
+.ss-user-panel form {
+  margin: 0;
+}
+/* The sticky part of the staff header never covers a focused control or an anchor (WCAG
+   2.4.11): its measured height (staff-shell.js) plus 8 px. Without JavaScript the whole header
+   stays sticky, so the fallback covers the tallest one measured (L-04): three rows, 154 px, with
+   a 60-character outlet name and the "Pesanan QR Ditutup" chip between 640 and 800 px (124 px
+   at 320 px). Pages need no scroll margin of their own. */
+html:has(> body.ss-body) {
+  scroll-padding-top: calc(var(--ss-stuck-h, 10rem) + var(--space-sm));
+}
+/* DESIGN 4.1 phones: one sticky row of 56 px (title, the connection chip as an icon whose text
+   screen readers still read, the account menu without the name). The context row (chips and
+   clock) sits above it and scrolls away: the header sticks at minus that row's height, which
+   staff-shell.js measures into --ss-ctx-h (without JavaScript the whole header stays). The
+   outlet name is read in the account menu. */
+@media (max-width: 639px) {
+  .ss-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "ctx ctx" "head status";
+    gap: 0 var(--space-sm);
+    min-height: 0;
+    padding-block: 0;
+    top: calc(-1 * var(--ss-ctx-h, 0px));
+  }
+  .ss-context {
+    grid-area: ctx;
+    padding-top: var(--space-xs);
+  }
+  .ss-heading {
+    grid-area: head;
+    align-content: center;
+    min-height: calc(var(--header-h) - 1px);
+  }
+  .ss-title {
+    font-size: var(--fs-heading-md);
+    line-height: var(--lh-heading-md);
+    overflow-wrap: anywhere;
+  }
+  .ss-outlet {
+    display: none;
+  }
+  .ss-status {
+    grid-area: status;
+  }
+}
+/* Up to 767 px the account menu shows only its icon (the name is in its aria-label and its
+   panel) and the connection chip only its icon (its text is visually hidden, still read): on
+   phones for the 56 px row, and from 640 px with the rail so the header keeps one row instead
+   of wrapping the account menu onto a second one (118 px, measured from 640 to 760 px; L-04). */
+@media (max-width: 767px) {
+  .ss-user-short {
+    display: none;
+  }
+  .conn-chip [data-conn-text] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* 200% zoom of a phone (180 CSS px) and landscape phones: the header scrolls with the page, and
+   at 240 px and below the status drops under the title instead of squeezing it. */
+@media (max-width: 240px) {
+  .ss-header {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "ctx" "head" "status";
+  }
+  .ss-context .chip {
+    white-space: normal;
+  }
+}
+@media (max-width: 240px), (max-height: 480px) {
+  .ss-header {
+    position: static;
+  }
+}
+@media (min-width: 640px) {
+  .ss-layout.has-nav {
+    display: grid;
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  }
+  .ss-rail {
+    position: sticky;
+    top: 0;
+    display: block;
+    height: 100dvh;
+    padding: var(--space-sm);
+    border-right: 1px solid var(--c-border-subtle);
+    background: var(--c-header);
+    overflow-y: auto;
+  }
+  .ss-bottom {
+    display: none;
+  }
+  .ss-main {
+    padding: var(--space-xl);
+  }
+}
+@media (min-width: 1024px) {
+  .ss-layout.has-sidebar {
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  }
+  .ss-layout.has-sidebar .ss-nav-link {
+    grid-auto-flow: column;
+    justify-content: start;
+    justify-items: start;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--target-primary);
+    padding-inline: var(--space-sm);
+    font-size: 1rem;
+    text-align: start;
+  }
+  .ss-layout.has-sidebar .ss-nav-link .count-badge {
+    position: static;
+    margin-left: auto;
+  }
+}
+
+/* ---------------------------------------------------------------- shell: display (04 3) */
+.surface-display {
+  background: var(--c-canvas);
+  color: var(--c-ink);
+}
+.ds-body {
+  overflow: hidden;
+}
+/* TV error pages (PageError on the display surface: bare shell, no tv.css) are read from 2 to
+   4 m (04 3.2), so their text, icon tile, logo and reload button grow with the screen in fu;
+   the px floors keep a small window readable. */
+.surface-display .bare-main {
+  --fs-body: max(16px, calc(1.6 * var(--fu)));
+  --fs-heading-md: max(18px, calc(2.6 * var(--fu)));
+  font-size: var(--fs-body);
+  place-items: center;
+}
+.surface-display .bare-card {
+  max-width: max(480px, calc(56 * var(--fu)));
+  text-align: center;
+}
+.surface-display .bare-card > p,
+.surface-display .bare-main .logo-mark {
+  margin-inline: auto;
+}
+.surface-display .bare-main .logo-mark {
+  width: max(48px, calc(4 * var(--fu)));
+  height: auto;
+}
+.surface-display .bare-main .state-icon {
+  width: max(64px, calc(5 * var(--fu)));
+  height: max(64px, calc(5 * var(--fu)));
+}
+.surface-display .bare-main .state-icon .icon {
+  width: 50%;
+  height: 50%;
+}
+.surface-display .bare-main .btn {
+  min-height: max(48px, calc(3.6 * var(--fu)));
+  font-size: var(--fs-body);
+}
+
+/* ---------------------------------------------------------------- print (staff chrome, QR cards; 9.2) */
+@media print {
+  .surface-staff,
+  .surface-display {
+    --c-canvas: var(--color-print-bg);
+    --c-surface: var(--color-print-bg);
+    --c-ink: var(--color-print-ink);
+    --c-muted: var(--color-print-muted);
+    --c-border-subtle: var(--color-print-edge);
+  }
+  .ss-rail,
+  .ss-bottom,
+  .ss-header {
+    display: none !important;
+  }
+  /* Without the rail the page needs no grid tracks: content (QR cards, receipts) prints at the
+     full width, not in the 88 or 240 px first column. */
+  .ss-layout.has-nav,
+  .ss-layout.has-sidebar {
+    display: block;
+  }
+}
+/* QR cards print on A4 with 12 mm margins (9.2, S6 /staff/meja/cetak). */
+@page qr {
+  size: A4;
+  margin: 12mm;
+}
+.qr-print-sheet {
+  page: qr;
+}
+
+@media (forced-colors: active) {
+  .ticket {
+    border: 1px solid CanvasText;
+  }
+}

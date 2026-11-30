@@ -1,0 +1,188 @@
+/* Pesan Mandiri tokens. Tier 1: raw values (DESIGN.md front matter + accepted proposals). */
+:root {
+  --pm-platform-primary: #26345E;
+  --pm-platform-secondary: #667085;
+  --pm-platform-bg: #F5F7FA;
+  --pm-platform-surface: #FFFFFF;
+  --pm-platform-ink: #101828;
+  --pm-platform-muted: #475467;
+  --pm-platform-border-subtle: #E4E7EC;
+  --pm-platform-border-control: #8892A2;
+  --pm-platform-dark-bg: #0F172A;
+  --pm-platform-dark-surface: #1E293B;
+  --pm-platform-dark-surface-raised: #334155;
+  --pm-platform-dark-ink: #F8FAFC;
+  --pm-platform-dark-muted: #CBD5E1;
+  --pm-platform-dark-border-control: #64748B;
+  --pm-platform-dark-border-control-raised: #94A3B8;
+  --pm-platform-dark-primary: #C7D2FE;
+  --pm-platform-dark-focus: #60A5FA;
+  --pm-store-default-bg: #FFF8F0;
+  --pm-store-default-canvas: #FAF7F4;
+  --pm-store-default-surface: #FFFFFF;
+  --pm-store-default-ink: #2C1A12;
+  --pm-store-default-ink-deep: #1C100B;
+  --pm-store-default-muted: #6B5449;
+  --pm-store-default-border-subtle: #E8D8C8;
+  --pm-store-default-border-control: #8B7D72;
+  --pm-store-default-action: #C2410C;
+  --pm-store-default-accent-soft: #FDE68A;
+  --pm-semantic-success: #16845B;
+  --pm-semantic-success-dark: #047857;
+  --pm-semantic-success-bright: #34D399;
+  --pm-semantic-success-bg: #ECFDF3;
+  --pm-semantic-success-ink: #065F46;
+  --pm-semantic-warning-bg: #FEF3C7;
+  --pm-semantic-warning-ink: #78350F;
+  --pm-semantic-warning-strong: #B45309;
+  --pm-semantic-warning-tv: #FBBF24;
+  --pm-semantic-danger: #C83D4A;
+  --pm-semantic-danger-strong: #B91C1C;
+  --pm-semantic-danger-bright: #F87171;
+  --pm-semantic-danger-bg: #FEF2F2;
+  --pm-semantic-danger-ink: #991B1B;
+  --pm-semantic-info: #1D4ED8;
+  --pm-semantic-info-bg: #EFF6FF;
+  --pm-semantic-info-ink: #1E3A8A;
+  --pm-chart-series-1: #257DE0;
+  --pm-chart-series-1-dark: #338CED;
+  --pm-chart-cash: #E76624;
+  --pm-chart-cash-dark: #F47230;
+  --pm-chart-qris: #6A4CE2;
+  --pm-chart-qris-dark: #9887EF;
+  --pm-white: #FFFFFF;
+
+  /* Tier 2: roles, light (default) */
+  --color-platform-bg: var(--pm-platform-bg);
+  --color-platform-surface: var(--pm-platform-surface);
+  --color-platform-surface-raised: var(--pm-platform-surface);
+  --color-platform-ink: var(--pm-platform-ink);
+  --color-platform-muted: var(--pm-platform-muted);
+  --color-platform-secondary: var(--pm-platform-secondary);
+  --color-platform-border-subtle: var(--pm-platform-border-subtle);
+  --color-platform-border-control: var(--pm-platform-border-control);
+  --color-platform-border-control-raised: var(--pm-platform-border-control);
+  --color-platform-primary: var(--pm-platform-primary);
+  --color-platform-on-primary: var(--pm-white);
+  --color-focus: var(--pm-platform-primary);
+  --color-semantic-success: var(--pm-semantic-success);
+  --color-semantic-on-success: var(--pm-white);
+  --color-semantic-success-chip-bg: var(--pm-semantic-success-bg);
+  --color-semantic-success-chip-ink: var(--pm-semantic-success-ink);
+  --color-semantic-success-text: var(--pm-semantic-success-ink);
+  --color-semantic-warning-chip-bg: var(--pm-semantic-warning-bg);
+  --color-semantic-warning-chip-ink: var(--pm-semantic-warning-ink);
+  --color-semantic-warning-text: var(--pm-semantic-warning-strong);
+  --color-semantic-danger: var(--pm-semantic-danger);
+  --color-semantic-on-danger: var(--pm-white);
+  --color-semantic-danger-chip-bg: var(--pm-semantic-danger-bg);
+  --color-semantic-danger-chip-ink: var(--pm-semantic-danger-ink);
+  --color-semantic-danger-text: var(--pm-semantic-danger);
+  --color-semantic-info: var(--pm-semantic-info);
+  --color-semantic-info-chip-bg: var(--pm-semantic-info-bg);
+  --color-semantic-info-chip-ink: var(--pm-semantic-info-ink);
+  --color-note-bg: var(--pm-semantic-warning-bg);
+  --color-note-ink: var(--pm-semantic-warning-ink);
+  --color-identifier-bg: var(--pm-platform-ink);
+  --color-identifier-ink: var(--pm-white);
+  --color-live-call-bg: var(--pm-semantic-warning-tv);
+  --color-live-call-ink: var(--pm-platform-dark-bg);
+  --color-live-call-edge: var(--pm-semantic-warning-strong);
+  --color-chart-series-1: var(--pm-chart-series-1);
+  --color-chart-cash: var(--pm-chart-cash);
+  --color-chart-qris: var(--pm-chart-qris);
+  --color-chart-grid: var(--pm-platform-border-subtle);
+  --color-chart-axis: var(--pm-platform-border-control);
+  --color-chrome-edge: transparent;
+  --color-store-bg: var(--pm-store-default-bg);
+  --color-store-canvas: var(--pm-store-default-canvas);
+  --color-store-surface: var(--pm-store-default-surface);
+  --color-store-ink: var(--pm-store-default-ink);
+  --color-store-ink-deep: var(--pm-store-default-ink-deep);
+  --color-store-muted: var(--pm-store-default-muted);
+  --color-store-border-subtle: var(--pm-store-default-border-subtle);
+  --color-store-border-control: var(--pm-store-default-border-control);
+  --color-store-accent-soft: var(--pm-store-default-accent-soft);
+  --color-store-action: var(--pm-store-default-action);        /* theme.css may override the three action roles */
+  --color-store-on-action: var(--pm-white);
+  --color-store-action-text: var(--pm-store-default-action);
+  --shadow-1: 0 -2px 10px rgba(16, 24, 40, 0.08);
+  --shadow-2: 0 12px 32px rgba(16, 24, 40, 0.18);
+  --scrim: rgba(16, 24, 40, 0.56);
+
+  /* spacing, radius, type, motion, targets (DESIGN front matter, 02 2.1, 02 2.4, 03 2.1) */
+  --space-2xs: 2px; --space-xs: 4px; --space-sm: 8px; --space-md: 12px;
+  --space-lg: 16px; --space-xl: 24px; --space-2xl: 32px; --space-3xl: 48px;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px; --radius-pill: 9999px;
+  --font-display: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-display: 28px; --lh-display: 1.2; --fw-display: 700; --ls-display: -0.02em;
+  --fs-heading-lg: 22px; --lh-heading-lg: 1.25; --fw-heading-lg: 700; --ls-heading-lg: -0.015em;
+  --fs-heading-md: 18px; --lh-heading-md: 1.3; --fw-heading-md: 700; --ls-heading-md: -0.01em;
+  --fs-body: 16px; --lh-body: 1.5; --fw-body: 400;
+  --fs-ui-label: 14px; --lh-ui-label: 1.4; --fw-ui-label: 600;
+  --fs-caption: 13px; --lh-caption: 1.4; --fw-caption: 500;
+  --fs-figure-cash: 40px; --lh-figure-cash: 1.1; --fw-figure-cash: 700;
+  --fs-figure-kpi: 28px; --lh-figure-kpi: 1.2; --fw-figure-kpi: 700;
+  --fs-tv-queue-number: 72px; --lh-tv-queue-number: 1.05; --fw-tv-queue-number: 800;
+  --motion-fast: 150ms; --motion-base: 200ms; --motion-slow: 220ms; --motion-exit: 160ms; --motion-highlight: 250ms;
+  --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --target-primary: 48px; --target-min: 44px; --target-gap: 8px;
+  --header-h: 56px; --chips-h: 52px; --bar-h: 64px;
+}
+
+[data-theme="light"] { color-scheme: light; }
+
+/* Tier 3: surface context. Components use only --c-* and --color-semantic-*. */
+.surface-customer {
+  color-scheme: only light;
+  --c-canvas: var(--color-store-canvas);
+  --c-header: var(--color-store-bg);
+  --c-surface: var(--color-store-surface);
+  --c-surface-raised: var(--color-store-surface);
+  --c-ink: var(--color-store-ink);
+  --c-muted: var(--color-store-muted);
+  --c-secondary: var(--color-store-muted);
+  --c-border-subtle: var(--color-store-border-subtle);
+  --c-border-control: var(--color-store-border-control);
+  --c-action: var(--color-store-action);
+  --c-on-action: var(--color-store-on-action);
+  --c-action-text: var(--color-store-action-text);
+  --c-focus: var(--color-store-action-text);
+  --c-identifier-bg: var(--color-store-ink);
+  --c-identifier-ink: var(--pm-white);
+}
+
+/* ======================================================================================
+   pos-ui additions. Above this line: BUILD_SPEC 9.1 byte for byte, except its two staff and
+   TV blocks ("Tier 2: roles, dark", marked "staff surfaces and TV only" by 9.1 itself, and the
+   staff and TV tier 3 with the light-TV fix), which open ops.css verbatim so customer pages
+   never download them (13.4 budget, 9.2 split; a test reassembles the 9.1 block from both
+   files). Below, only new names that every surface uses; the staff, admin and TV additions
+   (dark accents, raised-layer border, TV stage) live in ops.css too.
+   ====================================================================================== */
+
+/* Tier 1 and 2 additions shared by every surface */
+:root {
+  --fs-bill-code: 32px;                 /* 02 2.3: bill code, Inter 600 tabular */
+  --ls-tv-queue-number: -0.02em;        /* queue numbers on the phone hero and the TV */
+  --measure: 65ch;                      /* 9.2: paragraphs */
+  --z-sticky: 10;
+  --z-banner: 20;
+  --z-toast: 40;
+  --z-skip: 50;
+  --color-qr-bg: var(--pm-white);       /* QR codes always on pure white (02 C4) */
+  --color-qr-ink: var(--pm-platform-ink);
+  --color-print-bg: var(--pm-white);
+  --color-print-ink: var(--pm-platform-ink);
+  --color-print-muted: var(--pm-platform-muted);
+  --color-print-edge: var(--pm-platform-border-control);
+}
+
+/* Tier 3 additions of the storefront: soft accent tiles and selected states */
+.surface-customer {
+  --c-accent-soft: var(--color-store-accent-soft);
+  --c-on-accent-soft: var(--color-store-ink);
+  --c-selected: var(--color-store-ink);
+  --c-on-selected: var(--pm-white);
+}

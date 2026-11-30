@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-quality:
+    name: Rust fmt, clippy, and workspace tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@1f8379cb2091a9200c85680d75420b516ed9f483 # master
+
+      - name: Restore Rust cache
+        uses: Swatinem/rust-cache@83d5a47781daeeaf53896bb6b35824c91e1d3cb2 # v2.7.7
+
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+
+      - name: Run clippy with strict warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Run workspace test suite
+        run: cargo test --workspace --locked
+
+  js-tests:
+    name: JavaScript unit tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+
+      - name: Run JS unit tests
+        run: node --test crates/*/tests-js/*.test.mjs crates/pos-web-display/tests/js/*.test.mjs
+
+  security-harness:
+    name: Release build and 219-check security harness
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust toolchain from rust-toolchain.toml
+        uses: dtolnay/rust-toolchain@1f8379cb2091a9200c85680d75420b516ed9f483 # master
+
+      - name: Restore Rust cache
+        uses: Swatinem/rust-cache@83d5a47781daeeaf53896bb6b35824c91e1d3cb2 # v2.7.7
+
+      - name: Build release binary
+        run: cargo build --release -p pos-server --locked
+
+      - name: Run security harness
+        run: tests/security/run.sh target/release/pesan-mandiri
+
+  supply-chain:
+    name: RustSec audit and cargo-deny
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Run cargo-audit
+        uses: rustsec/audit-check@ea6a2c6410d05bf6c93cecb0a95fd038accd3aeb # v2.0.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run cargo-deny
+        uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+        with:
+          command: check advisories licenses bans sources

@@ -1,0 +1,784 @@
+/* Queue TV stylesheet (BUILD_SPEC 9.2, 10.3 D1; research 04 3.1 to 3.10, 4.2, 4.3, 7): the 16:9
+   stage of /tv/{slug} only. Every size is a multiple of --fu (1 fu = 1% of the stage width,
+   defined in ops.css), so 1920x1080, 1280x720 and 3840x2160 render the same layout at their
+   scale; floors exist only for staff-facing controls (48 px targets, 14 or 16 px text). Loaded
+   after the pos-ui stylesheets and ops.css; written with tier 3 tokens and the class contract
+   (ui-contract 12). Amber (--c-call-bg) is used by the live call card and nothing else (04 3.6). */
+
+/* ---------------------------------------------------------------- TV tokens (aliases only) */
+.surface-display {
+  --tv-pad-x: calc(1.6 * var(--fu));
+  --tv-pad-y: calc(1.2 * var(--fu));
+  --tv-row-gap: calc(1.2 * var(--fu));
+  --tv-col-gap: calc(1.6 * var(--fu));
+  --tv-strip-fs: calc(1.4 * var(--fu));
+  --tv-label-fs: max(14px, calc(1.5 * var(--fu)));
+  --tv-control-h: max(48px, calc(3.6 * var(--fu)));
+  --tv-control-fs: max(16px, calc(1.5 * var(--fu)));
+  /* borders scale with the stage too (04 3.1), with a floor: 2 px at 1080p, 3.84 px at 4K */
+  --tv-edge: max(2px, calc(0.1 * var(--fu)));
+  --tv-hairline: max(1px, calc(0.05 * var(--fu)));
+  --tv-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* 04 3.6: the unlock bar is a light operational island on every theme */
+  --c-island-bg: var(--pm-white);
+  --c-island-ink: var(--pm-platform-ink);
+  --c-island-action: var(--pm-platform-primary);
+  --c-island-on-action: var(--pm-white);
+  --c-island-edge: var(--pm-platform-border-control);
+}
+/* Chrome snaps a border to whole device pixels (3.84 px draws as 3 px), so engines that can
+   round up get the exact multiple: 2 px and 1 px at 1080p, 4 px and 2 px at 4K. */
+@supports (width: round(up, 1.5px, 1px)) {
+  .surface-display {
+    --tv-edge: max(2px, round(up, calc(0.1 * var(--fu)), 1px));
+    --tv-hairline: max(1px, round(up, calc(0.05 * var(--fu)), 1px));
+  }
+}
+/* 04 3.1 overscan margin: the stage shrinks by 2 x margin and stays centred */
+.tv-safe-25 {
+  --tv-safe-scale: 0.95;
+}
+.tv-safe-50 {
+  --tv-safe-scale: 0.9;
+}
+
+/* ---------------------------------------------------------------- stage (04 3.1, 3.4) */
+.tv-body {
+  overflow: hidden;
+}
+.tv-stage {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: calc(100 * var(--fu));
+  height: calc(56.25 * var(--fu));
+  padding: var(--tv-pad-y) var(--tv-pad-x);
+  display: grid;
+  grid-template-rows: calc(6 * var(--fu)) calc(40.25 * var(--fu)) calc(5.2 * var(--fu));
+  grid-template-areas: "top" "main" "strip";
+  row-gap: var(--tv-row-gap);
+  color: var(--c-ink);
+  font-family: var(--font-body);
+}
+.tv-stage h1,
+.tv-stage h2,
+.tv-stage p {
+  margin: 0;
+  max-width: none;
+}
+.tv-stage .icon {
+  width: 1.2em;
+  height: 1.2em;
+}
+.tv-cursor-hidden,
+.tv-cursor-hidden * {
+  cursor: none;
+}
+
+/* ---------------------------------------------------------------- header (04 3.8) */
+.tv-header {
+  grid-area: top;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: calc(2.4 * var(--fu));
+  align-items: center;
+  min-width: 0;
+}
+/* 04 3.10 with 10.0 "one h1 per view": while the banner replaces the header, the outlet name
+   stays in the accessibility tree as the view's h1, visually hidden (the .sr-only pattern of
+   base.css); the logo, the badge and the controls leave it and the tab order */
+.tv-header-replaced {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.tv-header-replaced .tv-logo-slot,
+.tv-header-replaced .tv-demo,
+.tv-header-replaced .tv-status {
+  display: none;
+}
+.tv-brand {
+  display: flex;
+  align-items: center;
+  gap: calc(1.2 * var(--fu));
+  min-width: 0;
+}
+.tv-logo-slot {
+  flex: none;
+  display: inline-flex;
+}
+.tv-logo,
+.tv-monogram {
+  width: calc(4.4 * var(--fu));
+  height: calc(4.4 * var(--fu));
+  border-radius: calc(0.8 * var(--fu));
+}
+.tv-logo {
+  object-fit: contain;
+}
+.tv-monogram {
+  display: grid;
+  place-items: center;
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font: 700 calc(1.8 * var(--fu)) / 1 var(--font-display);
+}
+.tv-outlet {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 calc(2.4 * var(--fu)) / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.tv-demo {
+  flex: none;
+  padding: calc(0.3 * var(--fu)) calc(1 * var(--fu));
+  border: var(--tv-edge) dashed var(--c-border-control);
+  border-radius: var(--radius-pill);
+  color: var(--c-muted);
+  font: 600 var(--tv-label-fs) / 1.2 var(--font-body);
+  white-space: nowrap;
+}
+.tv-status {
+  display: flex;
+  align-items: center;
+  gap: calc(1.6 * var(--fu));
+}
+.tv-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.6 * var(--fu));
+  color: var(--c-muted);
+  font: 600 var(--tv-label-fs) / 1.2 var(--font-body);
+  white-space: nowrap;
+}
+/* 04 3.8 sound state: a status beside the "Atur Suara" button, icon plus text (HCI-F03) */
+.tv-sound-state {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.6 * var(--fu));
+  font: 600 var(--tv-label-fs) / 1.2 var(--font-body);
+  white-space: nowrap;
+}
+.tv-dot {
+  width: calc(1 * var(--fu));
+  height: calc(1 * var(--fu));
+  min-width: 10px;
+  min-height: 10px;
+  border-radius: 50%;
+  background: var(--c-connected);
+}
+.tv-sound,
+.tv-fs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(0.6 * var(--fu));
+  min-height: var(--tv-control-h);
+  min-width: var(--tv-control-h);
+  padding: 0 calc(1.2 * var(--fu));
+  border: var(--tv-hairline) solid var(--c-border-control);
+  border-radius: calc(0.6 * var(--fu));
+  background: transparent;
+  color: var(--c-ink);
+  font: 600 var(--tv-label-fs) / 1.2 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tv-fs {
+  padding: 0;
+}
+.tv-sound[aria-expanded="true"] {
+  background: var(--c-surface-raised);
+}
+.tv-clock {
+  font: 600 calc(2.6 * var(--fu)) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ---------------------------------------------------------------- reconnect banner (04 3.10) */
+.tv-banner {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: calc(1.6 * var(--fu));
+  padding: 0 calc(2 * var(--fu));
+  border-radius: calc(0.8 * var(--fu));
+  background: var(--color-tv-banner-bg);
+  color: var(--color-tv-banner-ink);
+}
+.tv-banner > .icon {
+  width: calc(2.8 * var(--fu));
+  height: calc(2.8 * var(--fu));
+}
+.tv-banner-text {
+  display: grid;
+  gap: calc(0.3 * var(--fu));
+  min-width: 0;
+}
+.tv-banner-title,
+.tv-banner-body {
+  font: 500 calc(1.9 * var(--fu)) / 1.2 var(--font-body);
+}
+.tv-banner-title {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- columns (04 3.2 to 3.4) */
+.tv-main {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: calc(36.18 * var(--fu)) calc(59.02 * var(--fu));
+  column-gap: var(--tv-col-gap);
+  min-height: 0;
+}
+.tv-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.tv-prep {
+  gap: calc(1.2 * var(--fu));
+  padding: calc(1.4 * var(--fu));
+  border-radius: calc(0.8 * var(--fu));
+  background: var(--c-surface);
+}
+/* The right column has no panel (04 3.4), so it starts 1.4 fu lower, where the left panel's
+   padding ends: both column heads share one line (04 3.2, 3.3). The two gaps below give that
+   space back (3.6 + 0.7 + 13.6 + 0.7 + 20.15 + 1.4 = 40.15 of 40.25 fu). */
+.tv-ready {
+  gap: calc(0.7 * var(--fu));
+  padding-top: calc(1.4 * var(--fu));
+}
+.tv-col-head {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: calc(1 * var(--fu));
+  align-items: center;
+  height: calc(3.6 * var(--fu));
+}
+/* 04 3.5 sets the title at 2.6 fu and the count at 1.8 fu; with the 04 3.6 column icon
+   "Sedang Disiapkan" and "1000 pesanan" do not fit the 38% column at those sizes, so both
+   titles use 2.2 fu and the counts 1.5 fu (near-range text, 04 3.5). */
+.tv-col-title {
+  display: flex;
+  align-items: center;
+  gap: calc(0.6 * var(--fu));
+  min-width: 0;
+  font: 700 calc(2.2 * var(--fu)) / 1.1 var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.tv-col-title > .icon {
+  width: calc(2.2 * var(--fu));
+  height: calc(2.2 * var(--fu));
+  color: var(--c-muted);
+}
+.tv-count {
+  color: var(--c-muted);
+  font: 600 calc(1.5 * var(--fu)) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+[data-conn="stale"] .tv-count,
+[data-conn="offline"] .tv-count {
+  visibility: hidden;
+}
+.tv-list {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tv-list-prep {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: calc(5.06 * var(--fu));
+  column-gap: calc(1.6 * var(--fu));
+  row-gap: calc(1 * var(--fu));
+}
+.tv-list-ready {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc(6.05 * var(--fu));
+  column-gap: calc(1.4 * var(--fu));
+  row-gap: calc(1 * var(--fu));
+}
+/* Codes: DM Sans has no working tabular figures, so cells fit the widest code "Q-000" and
+   four-digit codes render at 84% (04 3.5). Classes sit on the item itself so an exit ghost
+   keeps its look outside the list. */
+.tv-code {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  line-height: 1.1;
+  letter-spacing: var(--ls-tv-queue-number);
+}
+.tv-code-prep {
+  color: var(--c-muted);
+  font-size: calc(4.6 * var(--fu));
+  font-weight: 700;
+}
+.tv-code-prep.is-long {
+  font-size: calc(3.864 * var(--fu));
+}
+.tv-code-ready {
+  color: var(--c-ink);
+  font-size: calc(5.5 * var(--fu));
+  font-weight: 800;
+}
+.tv-code-ready.is-long {
+  font-size: calc(4.62 * var(--fu));
+}
+.tv-more {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  align-self: center;
+  padding: calc(0.4 * var(--fu)) calc(1.2 * var(--fu));
+  border: var(--tv-edge) solid var(--c-border-control);
+  border-radius: calc(0.6 * var(--fu));
+  color: var(--c-muted);
+  font: 600 calc(2.2 * var(--fu)) / 1.2 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tv-empty {
+  color: var(--c-muted);
+  font: 500 calc(1.9 * var(--fu)) / 1.4 var(--font-body);
+}
+/* Sentences read from a distance never end on a one-word line (engines without text-wrap
+   simply wrap normally). */
+.tv-empty,
+.tv-call-idle,
+.tv-notice-body,
+.tv-toast {
+  text-wrap: pretty;
+}
+.tv-unlock-text,
+.tv-corners-text {
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- call card (04 3.6, 3.7) */
+.tv-call {
+  flex: none;
+  box-sizing: border-box;
+  height: calc(13.6 * var(--fu));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: calc(2 * var(--fu));
+  align-items: center;
+  padding: 0 calc(2 * var(--fu));
+  border: var(--tv-edge) dashed var(--c-border-control);
+  border-radius: calc(1 * var(--fu));
+  color: var(--c-muted);
+}
+.tv-call[data-call="live"] {
+  border: var(--tv-edge) solid var(--c-call-edge);
+  background: var(--c-call-bg);
+  color: var(--c-call-ink);
+}
+.tv-call-code {
+  min-width: 0;
+  white-space: nowrap;
+  font: 800 calc(11 * var(--fu)) / 1.1 var(--font-display);
+  letter-spacing: var(--ls-tv-queue-number);
+}
+.tv-call-code.is-long {
+  font-size: calc(9.24 * var(--fu));
+}
+.tv-call:not([data-call="live"]) .tv-call-code {
+  color: var(--c-ink);
+}
+/* The side column is capped so the widest code ("Q-000" at 11 fu, 04 3.5) keeps its full
+   width; "Dipanggil sekarang" then wraps onto two lines. */
+.tv-call-side {
+  display: grid;
+  justify-items: end;
+  gap: calc(0.8 * var(--fu));
+  max-width: calc(14.5 * var(--fu));
+  text-align: end;
+}
+.tv-call-label,
+.tv-call-mode {
+  font: 700 calc(2 * var(--fu)) / 1.2 var(--font-body);
+}
+.tv-call-mode {
+  white-space: nowrap;
+}
+.tv-call-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.6 * var(--fu));
+}
+.tv-call-idle {
+  grid-column: 1 / -1;
+  max-width: 46ch;
+  font: 600 calc(2.1 * var(--fu)) / 1.4 var(--font-body);
+}
+
+/* ---------------------------------------------------------------- offline and error panel (04 3.10) */
+.tv-notice {
+  grid-column: 1 / -1;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: calc(1.6 * var(--fu));
+  padding: calc(4 * var(--fu));
+  border-radius: calc(1 * var(--fu));
+  background: var(--c-surface);
+}
+.tv-notice-title {
+  font: 700 calc(3.2 * var(--fu)) / 1.2 var(--font-display);
+}
+.tv-notice-body {
+  max-width: 58ch;
+  color: var(--c-muted);
+  font: 500 calc(2.2 * var(--fu)) / 1.45 var(--font-body);
+}
+
+/* ---------------------------------------------------------------- bottom row (04 3.9, 4.2) */
+/* Guidance strip, unlock bar, sound panel and toast share one row; one is shown at a time, so
+   nothing ever covers a queue number (AC-KI-02). */
+.tv-bottom {
+  grid-area: strip;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+}
+.tv-bottom > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.tv-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(1.6 * var(--fu));
+  margin: 0;
+  padding: 0;
+  border-top: var(--tv-hairline) solid var(--c-border-subtle);
+  list-style: none;
+}
+.tv-guide li {
+  display: flex;
+  align-items: center;
+  gap: calc(0.8 * var(--fu));
+  min-width: 0;
+  white-space: nowrap;
+  font: 500 var(--tv-strip-fs) / 1.2 var(--font-body);
+}
+.tv-guide strong {
+  font-weight: 700;
+}
+.tv-guide .icon {
+  width: calc(2.2 * var(--fu));
+  height: calc(2.2 * var(--fu));
+  color: var(--c-muted);
+}
+.tv-bottom .noscript-note {
+  z-index: 1;
+  align-self: center;
+  margin: 0;
+}
+
+/* The light island (04 3.6: #101828 on #FFFFFF, navy primary, #8892A2 secondary border). */
+.tv-island {
+  --c-surface: var(--c-island-bg);
+  --c-ink: var(--c-island-ink);
+  --c-action: var(--c-island-action);
+  --c-on-action: var(--c-island-on-action);
+  --c-action-text: var(--c-island-action);
+  --c-border-control: var(--c-island-edge);
+  --c-focus: var(--c-island-action);
+  color-scheme: light;
+  background: var(--c-surface);
+  color: var(--c-ink);
+}
+.tv-unlock {
+  display: flex;
+  align-items: center;
+  gap: calc(1.6 * var(--fu));
+  padding: 0 calc(1.6 * var(--fu));
+  border-radius: calc(0.8 * var(--fu));
+}
+.tv-unlock-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: 500 var(--tv-control-fs) / 1.3 var(--font-body);
+}
+.tv-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: max(8px, calc(0.8 * var(--fu)));
+}
+.tv-bottom .btn {
+  min-height: var(--tv-control-h);
+  padding-inline: max(16px, calc(1.4 * var(--fu)));
+  font-size: var(--tv-control-fs);
+  white-space: nowrap;
+}
+.tv-bottom .btn .icon {
+  width: 1.25em;
+  height: 1.25em;
+}
+.tv-island .btn-secondary,
+.tv-island .btn:not(.btn-primary) {
+  --btn-ink: var(--c-island-action);
+}
+
+/* Sound panel (04 4.2): one row in the strip at every size, so it never covers a number
+   (AC-KI-02); raised surface and raised borders (03 2.1); keys are announced through
+   aria-keyshortcuts (S, M, F) instead of a visible line.
+   From 1260 x 709 up (1280 x 720 and every larger TV, 04 3.1) each picker sits under its label,
+   so every label and button keeps one line (R2-DSP-03): side by side the row needs 11 to 17 fu
+   more than it has. The stack is centred in the 5.2 fu row and the buttons and the switch share
+   the pickers' bottom edge. */
+.tv-panel {
+  --c-border-control: var(--color-platform-border-control-raised);
+  --tv-control-h: max(48px, calc(2.8 * var(--fu)));
+  --tv-control-fs: max(14px, calc(1.2 * var(--fu)));
+  --tv-label-fs: max(14px, calc(1.2 * var(--fu)));
+  /* a picker is a 44 px control; 48 px is for the large buttons (DESIGN 9.2) */
+  --tv-picker-h: max(44px, calc(2.8 * var(--fu)));
+  --tv-stack-gap: max(2px, calc(0.2 * var(--fu)));
+  --tv-stack-pad: calc((5.2 * var(--fu) - 2 * var(--tv-hairline) - 1.1 * var(--tv-label-fs)
+    - var(--tv-stack-gap) - var(--tv-picker-h)) / 2);
+  display: flex;
+  align-items: flex-end;
+  column-gap: calc(1 * var(--fu));
+  padding: 0 calc(1 * var(--fu)) var(--tv-stack-pad);
+  border-radius: calc(0.8 * var(--fu));
+  background: var(--c-surface-raised);
+}
+[data-theme="light"] .tv-panel {
+  border: var(--tv-hairline) solid var(--c-border-control);
+  background: var(--c-surface);
+}
+.tv-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tv-stack-gap);
+}
+.tv-field label,
+.tv-voice-note {
+  font: 600 var(--tv-label-fs) / 1.1 var(--font-body);
+  white-space: nowrap;
+}
+/* Without an Indonesian voice the note takes the picker's place; its basis is its own width,
+   so it gets its share of the row (three short lines), and it gives way twice as fast as the
+   rest, which keeps to one line. */
+.tv-voice-note {
+  flex: 1 2 auto;
+  align-self: center;
+  color: var(--c-muted);
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: normal;
+  text-wrap: pretty;
+}
+.tv-panel .select {
+  min-height: var(--tv-picker-h);
+  max-width: calc(16 * var(--fu));
+  padding-block: 0;
+  font-size: var(--tv-control-fs);
+}
+.tv-panel .btn {
+  flex: none;
+  padding-inline: max(12px, calc(1.1 * var(--fu)));
+  white-space: nowrap;
+}
+/* pos-ui's `svg { max-width: 100% }` gives an icon no minimum width, so a shrinking slot
+   squeezed the X of "Tutup" to a dot (R2-DSP-03): the slot never gives way */
+.tv-panel .btn-icon-slot {
+  flex: none;
+}
+#tv-volume {
+  min-width: max(5.5em, calc(7 * var(--fu)));
+}
+#tv-voice {
+  min-width: max(9em, calc(10 * var(--fu)));
+}
+.tv-panel .switch {
+  gap: max(8px, calc(0.6 * var(--fu)));
+  min-height: var(--tv-control-h);
+  font: 600 var(--tv-label-fs) / 1.15 var(--font-body);
+}
+/* The pos-ui switch is drawn in px; on the TV it scales with the stage like the controls next
+   to it (52 x 32 px at 1080p, twice that at 4K). */
+.tv-panel .switch-input {
+  width: max(52px, calc(2.7 * var(--fu)));
+  height: max(32px, calc(1.67 * var(--fu)));
+  border-width: var(--tv-edge);
+}
+.tv-panel .switch-input::before {
+  top: max(2px, calc(0.1 * var(--fu)));
+  left: max(2px, calc(0.1 * var(--fu)));
+  border-width: max(12px, calc(0.62 * var(--fu)));
+}
+.tv-panel .switch-input:checked::before {
+  transform: translateX(max(20px, calc(1.04 * var(--fu))));
+}
+.tv-panel .tv-actions {
+  flex: none;
+  margin-inline-start: auto;
+}
+/* 960 x 540 and other small TV viewports (04 3.1): below 12.6 fu the 44 px picker floor leaves
+   no room for a label above it, and the 48 px and 14 px floors fill the row. The pickers sit
+   next to their labels again, labels and button text wrap onto two lines inside the 48 px
+   control height, and the panel drops its button icons and tightens its gaps before any text
+   needs a third line. */
+@media (max-width: 1259px), (max-height: 708px) {
+  .tv-panel {
+    align-items: center;
+    column-gap: 6px;
+    padding: 0 6px;
+  }
+  .tv-field {
+    flex-direction: row;
+    align-items: center;
+    gap: max(8px, calc(0.6 * var(--fu)));
+  }
+  .tv-panel .select {
+    min-height: var(--tv-control-h);
+  }
+  .tv-panel .tv-field label,
+  .tv-panel .btn,
+  .tv-panel .switch-label {
+    white-space: normal;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .tv-panel .btn {
+    flex: 0 1 auto;
+    padding-inline: 10px;
+    text-align: center;
+  }
+  .tv-panel .tv-actions {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+  .tv-panel .btn-icon-slot {
+    display: none;
+  }
+  #tv-voice {
+    min-width: 8em;
+  }
+}
+.tv-panel #tv-mute[data-muted="true"] {
+  --btn-bg: var(--c-ink);
+  --btn-ink: var(--c-canvas);
+  --btn-edge: var(--c-ink);
+}
+
+/* Toast in the strip row (04 4.2, 4.5): role=status, calm, no motion beyond opacity. */
+.tv-toast {
+  display: flex;
+  align-items: center;
+  padding: 0 calc(2 * var(--fu));
+  border: var(--tv-hairline) solid var(--c-border-control);
+  border-radius: calc(0.8 * var(--fu));
+  background: var(--c-surface-raised);
+  color: var(--c-ink);
+  font: 600 var(--tv-strip-fs) / 1.3 var(--font-body);
+}
+[data-theme="light"] .tv-toast {
+  background: var(--c-surface);
+}
+
+/* ---------------------------------------------------------------- setup check (04 4.3) */
+.tv-corners {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.tv-corner {
+  position: absolute;
+  width: calc(6 * var(--fu));
+  height: calc(6 * var(--fu));
+  border: 0 solid var(--c-ink);
+}
+.tv-corner-tl {
+  top: 0;
+  left: 0;
+  border-top-width: calc(0.6 * var(--fu));
+  border-left-width: calc(0.6 * var(--fu));
+}
+.tv-corner-tr {
+  top: 0;
+  right: 0;
+  border-top-width: calc(0.6 * var(--fu));
+  border-right-width: calc(0.6 * var(--fu));
+}
+.tv-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: calc(0.6 * var(--fu));
+  border-left-width: calc(0.6 * var(--fu));
+}
+.tv-corner-br {
+  right: 0;
+  bottom: 0;
+  border-right-width: calc(0.6 * var(--fu));
+  border-bottom-width: calc(0.6 * var(--fu));
+}
+.tv-corners-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(80vw, calc(60 * var(--fu)));
+  padding: calc(2 * var(--fu)) calc(3 * var(--fu));
+  border-radius: calc(1 * var(--fu));
+  background: var(--c-surface-raised);
+  color: var(--c-ink);
+  font: 600 calc(2.2 * var(--fu)) / 1.4 var(--font-body);
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+/* Forced colors: the code's text backplate is taller than the 13.6 fu card and would paint over
+   its top and bottom edge; clipping to the padding box keeps the edge whole (04 3.6). */
+@media (forced-colors: active) {
+  .tv-call {
+    overflow: clip;
+  }
+  /* the system colors the engine paints, also in the computed style (checkers read it) */
+  .tv-call[data-call="live"] {
+    border-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+/* ---------------------------------------------------------------- motion helpers (04 7) */
+/* The exit ghost of a removed number: a copy at the old place that fades while the list has
+   already moved on (the data never waits for an animation). */
+.tv-ghost {
+  position: fixed;
+  z-index: 3;
+  box-sizing: border-box;
+  margin: 0;
+  pointer-events: none;
+  list-style: none;
+}
+
+/* Light TV (04 3.6): page #F5F7FA, panel #FFFFFF; the panel gets a hairline on the page. */
+[data-theme="light"] .tv-prep,
+[data-theme="light"] .tv-notice {
+  border: var(--tv-hairline) solid var(--c-border-subtle);
+}

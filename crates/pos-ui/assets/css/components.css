@@ -1,0 +1,1271 @@
+/* Pesan Mandiri shared components (pos-ui, BUILD_SPEC 9.3): buttons, chips, identifiers,
+   money, banners, states, skeleton, toast, dialog and sheet, fields, stepper, radio card,
+   switch, menu item card, countdown, QR figure, progress steps, and the customer and bare
+   shells. Every page loads this file, customer pages included; rules that only staff, admin or
+   TV pages need (dark-theme variants, the switch's state words, the select field, kitchen
+   tickets, staff shell, PIN pad, tables, money and PIN fields, TV banner) are in ops.css (9.2
+   split, 13.4 CSS budget).
+   Tokens only; no raw colors. Motion: opacity and transform only, token durations,
+   --ease-standard (9.2). */
+
+/* ---------------------------------------------------------------- buttons (DESIGN 7.1, 9.2 targets) */
+.btn {
+  --btn-bg: var(--c-surface);
+  --btn-ink: var(--c-ink);
+  --btn-edge: var(--c-border-control);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--target-min);
+  min-width: var(--target-min);
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--btn-edge);
+  border-radius: var(--radius-md);
+  background: var(--btn-bg);
+  color: var(--btn-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+.btn .icon {
+  width: 20px;
+  height: 20px;
+}
+/* Hover tints the face toward --btn-hover (default: the ink, fine for the light and dark
+   neutral buttons). Filled buttons set it below so their label never drops under 4.5:1. */
+.btn:hover:not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--btn-bg) 90%, var(--btn-hover, var(--btn-ink)));
+}
+.btn:active:not(:disabled, [aria-disabled="true"]) {
+  transform: translateY(1px);
+}
+/* 9.2: every filled primary and every large button is 48 px; the rest 44 px. */
+.btn-primary,
+.btn-lg {
+  min-height: var(--target-primary);
+}
+.btn-lg {
+  padding-inline: var(--space-xl);
+}
+.btn-block {
+  display: flex;
+  width: 100%;
+}
+.btn-primary {
+  --btn-bg: var(--c-action);
+  --btn-ink: var(--c-on-action);
+  --btn-edge: var(--c-action);
+  --btn-hover: var(--btn-bg);
+}
+.btn-danger {
+  --btn-bg: var(--color-semantic-danger);
+  --btn-ink: var(--color-semantic-on-danger);
+  --btn-edge: var(--color-semantic-danger);
+  --btn-hover: var(--btn-bg);
+}
+/* A filled button's hover moves away from its label color: toward black under white text,
+   toward white under the dark text of a light tenant color or the dark-theme primary, so the
+   label keeps 4.5:1 (QA-HOVER: the ink mix gave 4.42:1 on #C2410C and 4.28:1 on #C83D4A).
+   Without relative colors the face keeps its color on hover. */
+@supports (color: rgb(from red r g b)) {
+  .btn-primary,
+  .btn-danger {
+    --btn-hover: rgb(from var(--btn-ink) calc(255 - r) calc(255 - g) calc(255 - b));
+  }
+}
+.btn-ghost,
+.btn-danger-ghost {
+  --btn-bg: transparent;
+  --btn-edge: transparent;
+  --btn-ink: var(--c-action-text);
+  padding-inline: var(--space-md);
+}
+.btn-danger-ghost {
+  --btn-ink: var(--color-semantic-danger-text);
+}
+/* Ghost hover draws a ring in the label color instead of tinting the face: any tint under
+   colored text near 4.5:1 drops it below (an 8% tint gave "Batalkan" 4.44:1 on white). */
+.btn-ghost:hover:not(:disabled),
+.btn-danger-ghost:hover:not(:disabled) {
+  background: none;
+  box-shadow: inset 0 0 0 1px;
+}
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.55;
+}
+.btn-icon {
+  padding: 0;
+  width: var(--target-min);
+  height: var(--target-min);
+}
+.btn-label-busy {
+  display: none;
+}
+.btn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 1;
+}
+.btn[aria-busy="true"] .btn-label,
+.btn[aria-busy="true"] .btn-icon-slot {
+  display: none;
+}
+.btn[aria-busy="true"] .btn-label-busy {
+  display: inline;
+}
+.spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+}
+/* Finite by rule (9.2: no infinite animation): 10 turns of 4 x --motion-highlight = 10 s, the
+   api.js request timeout; a busy button is released by then. A free-standing .spinner.is-active
+   (admin) is in ops.css. */
+.btn[aria-busy="true"] .spinner {
+  display: inline-block;
+  animation: pm-spin calc(4 * var(--motion-highlight)) var(--ease-standard) 10;
+}
+@keyframes pm-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--target-gap);
+}
+.btn-row > .btn {
+  flex: 1 1 auto;
+}
+
+/* ---------------------------------------------------------------- status chips (DESIGN 7.2) */
+.chip {
+  --chip-bg: var(--c-surface);
+  --chip-ink: var(--c-ink);
+  --chip-edge: var(--c-border-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 28px;
+  padding: var(--space-2xs) var(--space-sm);
+  border: 1px solid var(--chip-edge);
+  border-radius: var(--radius-sm);
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  font-size: var(--fs-ui-label);
+  line-height: var(--lh-ui-label);
+  font-weight: var(--fw-ui-label);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.chip .icon {
+  width: 16px;
+  height: 16px;
+}
+.chip-info,
+.chip-success,
+.chip-warning,
+.chip-danger {
+  --chip-edge: var(--chip-bg);
+}
+.chip-info {
+  --chip-bg: var(--color-semantic-info-chip-bg);
+  --chip-ink: var(--color-semantic-info-chip-ink);
+}
+.chip-success {
+  --chip-bg: var(--color-semantic-success-chip-bg);
+  --chip-ink: var(--color-semantic-success-chip-ink);
+}
+.chip-warning {
+  --chip-bg: var(--color-semantic-warning-chip-bg);
+  --chip-ink: var(--color-semantic-warning-chip-ink);
+}
+.chip-danger {
+  --chip-bg: var(--color-semantic-danger-chip-bg);
+  --chip-ink: var(--color-semantic-danger-chip-ink);
+}
+
+/* ---------------------------------------------------------------- identifier badge (DESIGN 7.4) */
+.idb {
+  display: inline-flex;
+  align-items: stretch;
+  border-radius: var(--radius-sm);
+  background: var(--c-identifier-bg);
+  color: var(--c-identifier-ink);
+  font-size: var(--fs-ui-label);
+  line-height: var(--lh-ui-label);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.idb-part {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 32px;
+  padding: var(--space-2xs) var(--space-sm);
+}
+.idb-part + .idb-part {
+  border-left: 1px solid color-mix(in srgb, var(--c-identifier-ink) 35%, transparent);
+}
+.idb-part .icon {
+  width: 16px;
+  height: 16px;
+}
+.idb-code {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.idb.is-ready,
+.idb-hero.is-ready {
+  background: var(--color-semantic-success);
+  color: var(--color-semantic-on-success);
+}
+.idb-hero {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: var(--radius-lg);
+  background: var(--c-identifier-bg);
+  color: var(--c-identifier-ink);
+}
+.idb-hero-caption {
+  font-size: var(--fs-ui-label);
+  font-weight: 600;
+}
+.idb-hero-code {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 18vw, var(--fs-tv-queue-number));
+  line-height: var(--lh-tv-queue-number);
+  font-weight: var(--fw-tv-queue-number);
+  letter-spacing: var(--ls-tv-queue-number);
+}
+.bill-code {
+  display: inline-block;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--c-identifier-bg);
+  color: var(--c-identifier-ink);
+  font-size: var(--fs-bill-code);
+  line-height: 1.2;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  user-select: all;
+}
+
+/* ---------------------------------------------------------------- money */
+.price {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.totals {
+  display: grid;
+  gap: var(--space-sm);
+  padding: var(--space-lg);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.totals-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+.totals-row dt {
+  color: var(--c-muted);
+}
+.totals-row dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.totals-row.is-fee dd {
+  color: var(--color-semantic-success-text);
+}
+.totals-row.is-total {
+  padding-top: var(--space-sm);
+  border-top: 1px solid var(--c-border-subtle);
+  font-size: var(--fs-heading-md);
+}
+.totals-row.is-total dt {
+  color: var(--c-ink);
+  font-weight: 700;
+}
+.totals-row.is-total dd {
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- banners and live chrome (DESIGN 7.8) */
+.banner {
+  --banner-bg: var(--c-surface);
+  --banner-ink: var(--c-ink);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-xs) var(--space-md);
+  align-items: start;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid color-mix(in srgb, var(--banner-ink) 22%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--banner-bg);
+  color: var(--banner-ink);
+}
+.banner > .icon {
+  margin-top: 1px;
+}
+.banner-title {
+  font-weight: 700;
+}
+.banner-body,
+.banner-action {
+  grid-column: 2;
+}
+.banner-body p,
+.banner-title {
+  max-width: none;
+}
+.banner-action {
+  margin-top: var(--space-xs);
+}
+.banner-info {
+  --banner-bg: var(--color-semantic-info-chip-bg);
+  --banner-ink: var(--color-semantic-info-chip-ink);
+}
+.banner-success {
+  --banner-bg: var(--color-semantic-success-chip-bg);
+  --banner-ink: var(--color-semantic-success-chip-ink);
+}
+.banner-warning {
+  --banner-bg: var(--color-semantic-warning-chip-bg);
+  --banner-ink: var(--color-semantic-warning-chip-ink);
+}
+.banner-danger {
+  --banner-bg: var(--color-semantic-danger-chip-bg);
+  --banner-ink: var(--color-semantic-danger-chip-ink);
+}
+.banner .btn {
+  --btn-bg: transparent;
+  --btn-ink: currentColor;
+  --btn-edge: currentColor;
+}
+.banner-flush {
+  border-radius: 0;
+  border-width: 0 0 1px;
+}
+.conn-banner {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-banner);
+}
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px dashed var(--c-border-control);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: var(--fs-ui-label);
+  line-height: var(--lh-ui-label);
+}
+.demo-label {
+  color: var(--c-action-text);
+  font-weight: 700;
+}
+.demo-panel {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px dashed var(--c-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.noscript-note {
+  margin: var(--space-md) var(--space-lg);
+}
+
+/* ---------------------------------------------------------------- empty and error states */
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-2xl) var(--space-lg);
+  text-align: center;
+}
+.state-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-lg);
+  background: var(--c-accent-soft);
+  color: var(--c-on-accent-soft);
+}
+.state-error .state-icon {
+  background: var(--color-semantic-danger-chip-bg);
+  color: var(--color-semantic-danger-chip-ink);
+}
+.state-title {
+  font-size: var(--fs-heading-md);
+  line-height: var(--lh-heading-md);
+}
+.state-body {
+  color: var(--c-muted);
+  max-width: 48ch;
+}
+.state-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--target-gap);
+}
+
+/* ---------------------------------------------------------------- skeleton (static; no shimmer, DESIGN 7.9) */
+.skeleton {
+  display: grid;
+  gap: var(--space-md);
+}
+.skel {
+  border-radius: var(--radius-md);
+  background: var(--c-border-subtle);
+}
+.skel-line {
+  height: 14px;
+}
+.skel-line.is-short {
+  width: 40%;
+}
+.skel-line.is-mid {
+  width: 65%;
+}
+.skel-title {
+  height: 20px;
+  width: 55%;
+}
+.skel-thumb {
+  width: 88px;
+  height: 88px;
+  border-radius: var(--radius-lg);
+}
+.skel-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.skel-stack {
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+}
+
+/* ---------------------------------------------------------------- toast (one at a time; toast.js) */
+.toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--toast-offset, var(--space-lg)) + env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  justify-content: center;
+  padding-inline: var(--space-lg);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  width: 100%;
+  max-width: 560px;
+  min-height: var(--target-primary);
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-md);
+  background: var(--c-ink);
+  color: var(--c-canvas);
+  box-shadow: var(--shadow-2);
+  pointer-events: auto;
+  animation: pm-rise var(--motion-base) var(--ease-standard);
+}
+.toast-text {
+  flex: 1 1 auto;
+  max-width: none;
+}
+.toast .btn {
+  --btn-bg: transparent;
+  --btn-ink: var(--c-canvas);
+  --btn-edge: transparent;
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+}
+.toast .btn:focus-visible {
+  outline-color: var(--c-canvas);
+}
+@keyframes pm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes pm-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- dialog and bottom sheet (level 2) */
+.dialog,
+.sheet {
+  width: min(560px, calc(100% - 2 * var(--space-lg)));
+  max-height: calc(100dvh - 2 * var(--space-lg));
+  padding: 0;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--c-surface-raised);
+  color: var(--c-ink);
+  box-shadow: var(--shadow-2);
+  overflow: hidden;
+}
+.dialog[open],
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: pm-rise var(--motion-slow) var(--ease-standard);
+}
+.dialog::backdrop,
+.sheet::backdrop {
+  background: var(--scrim);
+  animation: pm-fade var(--motion-fast) var(--ease-standard);
+}
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-lg) var(--space-lg) 0 var(--space-xl);
+}
+/* A locked dialog (idle lock, ended session) has no close button: keep the title off the edge. */
+.dialog[data-locked] .dialog-header {
+  padding-right: var(--space-xl);
+}
+.dialog-title {
+  padding-top: var(--space-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--fs-heading-md);
+  line-height: var(--lh-heading-md);
+}
+.dialog-body {
+  padding: var(--space-md) var(--space-xl) var(--space-lg);
+  overflow-y: auto;
+}
+.dialog-actions,
+.dialog-actions > form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--target-gap);
+}
+.dialog-actions {
+  padding: var(--space-lg) var(--space-xl) var(--space-xl);
+  border-top: 1px solid var(--c-border-subtle);
+}
+.dialog-actions > form {
+  margin: 0;
+}
+/* Below 640 px the sheet rises from the bottom edge; from 640 px it is a centered modal. */
+.sheet {
+  max-width: 100%;
+  max-height: 90dvh;
+}
+.sheet[open] {
+  animation-name: pm-sheet-in;
+}
+@media (max-width: 639px) {
+  .sheet {
+    width: 100%;
+    margin: auto 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
+  }
+}
+@keyframes pm-sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+.sheet-handle {
+  align-self: center;
+  width: 40px;
+  height: 4px;
+  margin-top: var(--space-sm);
+  border-radius: var(--radius-pill);
+  background: var(--c-border-control);
+}
+.sheet-body {
+  flex: 1 1 auto;
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet-footer {
+  position: sticky;
+  bottom: 0;
+  padding: var(--space-sm) var(--space-lg) calc(var(--space-sm) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-border-subtle);
+  background: var(--c-surface-raised);
+  box-shadow: var(--shadow-1);
+}
+.sheet .dialog-header {
+  padding: var(--space-md) var(--space-lg);
+  border-bottom: 1px solid var(--c-border-subtle);
+}
+
+/* ---------------------------------------------------------------- fields (DESIGN 7.7) */
+.field {
+  display: grid;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.field-label {
+  font-size: var(--fs-ui-label);
+  line-height: var(--lh-ui-label);
+  font-weight: var(--fw-ui-label);
+  color: var(--c-ink);
+}
+.field-help,
+.field-counter {
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-caption);
+  color: var(--c-muted);
+  max-width: none;
+}
+.field-counter {
+  justify-self: end;
+  font-variant-numeric: tabular-nums;
+}
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  color: var(--color-semantic-danger-text);
+  font-size: var(--fs-ui-label);
+  line-height: var(--lh-ui-label);
+  font-weight: 600;
+  max-width: none;
+}
+.field-error .icon {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.input,
+.textarea {
+  width: 100%;
+  min-height: var(--target-primary);
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.textarea {
+  resize: vertical;
+  line-height: var(--lh-body);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--c-secondary);
+  opacity: 1;
+}
+.input:focus-visible,
+.textarea:focus-visible {
+  outline-offset: 0;
+  border-color: var(--c-focus);
+}
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border-width: 2px;
+  border-color: var(--color-semantic-danger-text);
+}
+.input:disabled,
+.textarea:disabled {
+  opacity: 0.6;
+}
+.fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.fieldset > legend {
+  padding: 0;
+  margin-bottom: var(--space-sm);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- stepper (9.2: 8 px between targets) */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--target-gap);
+}
+.stepper-btn {
+  width: var(--target-min);
+  height: var(--target-min);
+  padding: 0;
+}
+.stepper-value {
+  width: 3.25rem;
+  min-height: var(--target-min);
+  padding: 0;
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.stepper-value::-webkit-outer-spin-button,
+.stepper-value::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- radio card (02 2.3) */
+/* Native radio in the action color; selected = 2 px action border plus a check icon. */
+.radio-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: 64px;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--c-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  cursor: pointer;
+}
+.radio-card-input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--c-action);
+}
+.radio-card-input:focus-visible {
+  outline: none;
+}
+.radio-card:has(:checked) {
+  border: 2px solid var(--c-action);
+  padding: calc(var(--space-md) - 1px) calc(var(--space-lg) - 1px);
+}
+.radio-card:has(:focus-visible) {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.radio-card:has(:disabled) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.radio-card-title {
+  display: block;
+  font-weight: 700;
+}
+.radio-card-body {
+  display: block;
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+  line-height: var(--lh-ui-label);
+}
+.radio-card-check {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+  display: none;
+  color: var(--c-action-text);
+}
+.radio-card:has(:checked) .radio-card-check {
+  display: block;
+}
+
+/* ---------------------------------------------------------------- switch (native checkbox, role=switch; 03 2.3, 02 C6) */
+/* switch_plain on every surface, customer pages included (02 C6 "Biarkan layar menyala"). The
+   knob position and the filled track carry the state, never the color alone; the knob is a
+   border disc, so forced colors draw it in the system text color without a rule (on: Highlight,
+   below); the checkbox takes the base.css focus ring and base.css stops the slide under reduced
+   motion. ops.css adds the pointer over the knob, the label weight, the disabled state and the
+   state words of toggle_switch for staff and admin pages. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--target-min);
+  cursor: pointer;
+}
+.switch-input {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border: 2px solid;
+  border-radius: var(--radius-pill);
+  color: var(--c-border-control);
+}
+.switch-input::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  border: 12px solid;
+  border-radius: 50%;
+  transition: transform var(--motion-base) var(--ease-standard);
+}
+.switch-input:checked {
+  color: var(--color-semantic-success);
+  background: currentColor;
+}
+.switch-input:checked::before {
+  transform: translateX(20px);
+  color: var(--color-semantic-on-success);
+}
+
+/* ---------------------------------------------------------------- menu item card (DESIGN 7.3) */
+.item-list {
+  display: grid;
+  gap: var(--space-md);
+}
+.item-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "body media" "foot foot";
+  gap: var(--space-sm) var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+}
+.item-card-body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+.item-card-name,
+.item-card-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.item-card-name {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.35;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.item-card-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+/* The name button covers the card (one tap target); the add button sits above it. */
+.item-card-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-lg);
+}
+.item-card-open:focus-visible {
+  outline: none;
+}
+.item-card-open:focus-visible::after {
+  outline: 2px solid var(--c-focus);
+  outline-offset: 2px;
+}
+.item-card-desc {
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+  line-height: 1.4;
+}
+.item-card-meta {
+  color: var(--c-muted);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-caption);
+  font-weight: var(--fw-caption);
+}
+.item-card-foot {
+  grid-area: foot;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.item-card-foot .btn,
+.item-card-foot .stepper {
+  position: relative;
+  z-index: 1;
+}
+.item-card-media {
+  grid-area: media;
+  width: 96px;
+  height: 96px;
+}
+.item-card-media > img,
+.item-card-media > .monogram {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  object-fit: cover;
+}
+/* Sold out (10.1 C1): photo at 0.45, the add button stays in place, natively disabled. */
+.item-card.is-soldout .item-card-media > img {
+  opacity: 0.45;
+}
+/* A sold-out monogram dims by color, not opacity, so its letters keep 3:1 (WCAG 1.4.3). */
+.item-card.is-soldout .item-card-media > .monogram {
+  background: var(--c-border-subtle);
+  color: var(--c-muted);
+}
+.item-card.is-soldout .item-card-name {
+  color: var(--c-muted);
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-lg);
+  background: var(--c-accent-soft);
+  color: var(--c-on-accent-soft);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  user-select: none;
+}
+
+/* ---------------------------------------------------------------- countdown */
+.countdown {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 32px;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--c-surface);
+  font-weight: 600;
+}
+.countdown-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.countdown.is-warning {
+  border-color: var(--color-semantic-warning-chip-bg);
+  background: var(--color-semantic-warning-chip-bg);
+  color: var(--color-semantic-warning-chip-ink);
+}
+.countdown.is-expired {
+  border-color: var(--color-semantic-danger-chip-bg);
+  background: var(--color-semantic-danger-chip-bg);
+  color: var(--color-semantic-danger-chip-ink);
+}
+
+/* ---------------------------------------------------------------- QR figure (02 C4: always on pure white) */
+/* The QRIS image is never below 256 CSS px (10.1 C4): 256 + 2 x 12 padding + 2 border = 282 px,
+   inside the 288 px content width of a 320 px screen. Between 282 and 258 px of room the QRIS
+   figure's white padding shrinks to 0 first (the PNG carries its own quiet zone), so the code
+   keeps 256 px down to 258 px; below that max-width: 100% shrinks it rather than scroll the
+   page (9.2). The inline bill QR may shrink. */
+.qr-figure {
+  display: inline-grid;
+  justify-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-qr-bg);
+  color: var(--color-qr-ink);
+}
+.qr-figure-image {
+  padding-inline: clamp(0px, calc((100% - 258px) / 2), var(--space-md));
+}
+.qr-figure-code img {
+  width: 256px;
+  height: auto;
+  image-rendering: pixelated;
+}
+.qr-figure-code svg {
+  width: min(256px, 70vw);
+  height: auto;
+}
+.qr-figure figcaption {
+  font-size: var(--fs-ui-label);
+  font-weight: 600;
+  text-align: center;
+  color: var(--color-qr-ink);
+}
+
+/* ---------------------------------------------------------------- progress steps (02 C6) */
+.steps {
+  display: grid;
+  list-style: none;
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px 1fr auto;
+  align-items: start;
+  gap: var(--space-md);
+  padding-bottom: var(--space-lg);
+}
+.step:last-child {
+  padding-bottom: 0;
+}
+.step::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 2px;
+  background: var(--c-border-subtle);
+}
+.step:last-child::before {
+  display: none;
+}
+.step.is-done::before {
+  background: var(--color-semantic-success);
+}
+.step-marker {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--c-border-control);
+  border-radius: 50%;
+  background: var(--c-surface);
+  color: var(--c-muted);
+}
+.step-marker .icon {
+  width: 18px;
+  height: 18px;
+}
+.step.is-done .step-marker {
+  border-color: var(--color-semantic-success);
+  background: var(--color-semantic-success);
+  color: var(--color-semantic-on-success);
+}
+.step.is-current .step-marker {
+  border-color: var(--c-ink);
+  border-width: 3px;
+  color: var(--c-ink);
+}
+.step-label,
+.step-time {
+  padding-top: var(--space-xs);
+}
+.step-label {
+  font-weight: 600;
+}
+.step.is-upcoming .step-label {
+  color: var(--c-muted);
+  font-weight: 500;
+}
+.step.is-current .step-label {
+  font-weight: 700;
+}
+.step-time {
+  color: var(--c-muted);
+  font-size: var(--fs-ui-label);
+}
+
+/* ---------------------------------------------------------------- shell: customer (02 2.1) */
+.cs-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-height: var(--header-h);
+  padding: var(--space-sm) var(--space-lg);
+  border-bottom: 1px solid var(--c-border-subtle);
+  background: var(--c-header);
+}
+.cs-header .idb {
+  flex: none;
+}
+.cs-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  margin-right: auto;
+  color: var(--c-ink);
+  text-decoration: none;
+}
+.cs-logo,
+.cs-brand .monogram {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+}
+.cs-logo {
+  object-fit: cover;
+}
+.cs-brand .monogram {
+  font-size: 1rem;
+}
+.cs-outlet {
+  font-family: var(--font-display);
+  font-size: var(--fs-heading-md);
+  line-height: 1.2;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-main {
+  display: block;
+  min-height: 50dvh;
+  padding-bottom: var(--space-2xl);
+}
+.cs-main:focus,
+.bare-main:focus {
+  outline: none;
+}
+.cs-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm) var(--space-lg);
+  justify-content: center;
+  padding: var(--space-xl) var(--space-lg) calc(var(--space-xl) + var(--bar-h) + env(safe-area-inset-bottom));
+  color: var(--c-muted);
+  font-size: var(--fs-caption);
+}
+.cs-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
+}
+@media (max-height: 480px) {
+  .cs-header {
+    position: static;
+  }
+}
+@media (max-width: 359px) {
+  .item-card-media {
+    width: 88px;
+    height: 88px;
+  }
+}
+/* 200% zoom on a 360 px phone is 180 CSS px wide (10.1 C1, WCAG 1.4.10): the header wraps, the
+   outlet name wraps instead of shrinking to "K...", the banner icon sits above its text instead
+   of shrinking in its grid column, and the countdown drops its icon. */
+@media (max-width: 240px) {
+  .cs-header {
+    flex-wrap: wrap;
+  }
+  .cs-outlet {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .banner {
+    display: block;
+  }
+  .countdown > .icon {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .item-list-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sheet-handle {
+    display: none;
+  }
+  .dialog-actions,
+  .dialog-actions > form {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+/* ---------------------------------------------------------------- shell: bare (login, offline, errors) */
+.bare-main {
+  display: grid;
+  place-items: start center;
+  min-height: 100dvh;
+  padding: var(--space-2xl) var(--space-lg);
+}
+.bare-card {
+  width: 100%;
+  max-width: 480px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn[aria-busy="true"] .spinner {
+    animation: none;
+    border-right-color: currentColor;
+    border-style: dotted;
+  }
+}
+
+/* ---------------------------------------------------------------- forced colors (Windows contrast themes) */
+@media (forced-colors: active) {
+  .chip,
+  .idb,
+  .bill-code,
+  .countdown,
+  .radio-card {
+    border: 1px solid CanvasText;
+  }
+  .switch-input:checked::before {
+    forced-color-adjust: none;
+    color: Highlight;
+  }
+}
