@@ -27,8 +27,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Rust toolchain from rust-toolchain.toml
+      - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: "1.100.0"
+          components: rustfmt, clippy
 
       - name: Restore Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -72,8 +75,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Rust toolchain from rust-toolchain.toml
+      - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: "1.100.0"
 
       - name: Restore Rust cache
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -85,7 +90,7 @@ jobs:
         run: tests/security/run.sh target/release/pesan-mandiri
 
   supply-chain:
-    name: RustSec audit and cargo-deny
+    name: RustSec advisories, licenses, bans, and sources (cargo-deny)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -94,11 +99,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Run cargo-audit
-        uses: rustsec/audit-check@69366f33c96575abad1ee0dba8212993eecbe998 # v2.0.0
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Run cargo-deny
         uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
