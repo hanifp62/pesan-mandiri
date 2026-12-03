@@ -177,6 +177,7 @@
   --color-print-ink: var(--pm-platform-ink);
   --color-print-muted: var(--pm-platform-muted);
   --color-print-edge: var(--pm-platform-border-control);
+  --shadow-card: 0 2px 8px rgba(16, 24, 40, 0.06);
 }
 
 /* Tier 3 additions of the storefront: soft accent tiles and selected states */

@@ -433,13 +433,16 @@ impl StaffNav {
         }
     }
 
-    /// Default theme of the area: the kitchen board is dark, everything else light (DESIGN 2.1).
+    /// Default theme of every staff and admin area: light by default so switching areas never
+    /// unexpectedly jumps into dark mode; staff can opt into dark mode from the account menu.
     pub fn default_theme(self) -> Theme {
         match self {
-            Self::Antrean => Theme::Dark,
-            Self::Kasir | Self::Menu | Self::Meja | Self::Laporan | Self::Pengaturan => {
-                Theme::Light
-            }
+            Self::Kasir
+            | Self::Antrean
+            | Self::Menu
+            | Self::Meja
+            | Self::Laporan
+            | Self::Pengaturan => Theme::Light,
         }
     }
 
@@ -594,11 +597,10 @@ pub fn staff_shell<'n>(
     let nav: StaffShellNav<'n> = nav.into();
     let areas = nav_areas(staff.role);
     let has_nav = !areas.is_empty();
-    let admin = nav.current.is_some_and(StaffNav::is_admin);
-    let layout_class = match (has_nav, admin) {
-        (true, true) => "ss-layout has-nav has-sidebar",
-        (true, false) => "ss-layout has-nav",
-        (false, _) => "ss-layout",
+    let layout_class = if has_nav {
+        "ss-layout has-nav has-sidebar"
+    } else {
+        "ss-layout"
     };
     let heading = nav
         .heading
@@ -1334,7 +1336,7 @@ mod tests {
             vec![StaffNav::Kasir, StaffNav::Antrean]
         );
         assert!(nav_areas(Role::Kitchen).is_empty());
-        assert_eq!(StaffNav::Antrean.default_theme(), Theme::Dark);
+        assert_eq!(StaffNav::Antrean.default_theme(), Theme::Light);
         assert_eq!(StaffNav::Meja.title(), "Meja & QR");
     }
 }

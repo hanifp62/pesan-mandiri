@@ -70,7 +70,7 @@
 /* ---------------------------------------------------------------- token additions (staff, admin, TV) */
 :root {
   --rail-w: 88px;                       /* staff rail from 640 px (03 S1) */
-  --sidebar-w: 240px;                   /* admin sidebar from 1024 px (9.2, DESIGN 4.1) */
+  --sidebar-w: 216px;                   /* unified staff and admin sidebar from 1024 px */
   --color-semantic-on-info: var(--pm-white);
   --color-semantic-info-accent: var(--pm-semantic-info);           /* icon or edge on a tinted surface */
   --color-semantic-success-accent: var(--pm-semantic-success);
@@ -93,6 +93,7 @@
   --color-on-accent-soft-ops: var(--pm-platform-dark-ink);
   /* danger text on the raised layer #334155: 5.6:1 (#F87171 there is 3.78:1) */
   --color-semantic-danger-text-raised: color-mix(in srgb, var(--pm-semantic-danger-bright) 60%, var(--pm-white));
+  --shadow-card: none;
 }
 /* Tier 3 of the staff and TV surfaces: soft accent tiles and selected states */
 .surface-staff,
@@ -267,10 +268,13 @@ kbd {
   border: 1px solid var(--c-border-control);
   border-radius: var(--radius-sm);
 }
-/* TV setting "Kurangi gerak" (tv_reduce_motion = on) on top of the OS preference. */
+/* TV setting "Kurangi gerak" (tv_reduce_motion = on) and theme-switch transition suppression. */
 .reduce-motion *,
 .reduce-motion *::before,
-.reduce-motion *::after {
+.reduce-motion *::after,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
@@ -568,7 +572,7 @@ kbd {
   min-height: 88px;
   width: 100%;
   padding: var(--space-md);
-  border: 1px solid var(--c-border-control);
+  border: 1px solid var(--c-border-subtle);
   border-radius: var(--radius-lg);
   background: var(--c-surface);
   color: var(--c-ink);
@@ -655,7 +659,7 @@ kbd {
 .table th {
   position: sticky;
   top: 0;
-  background: var(--c-surface);
+  background: var(--c-canvas);
   color: var(--c-muted);
   font-weight: 600;
   white-space: nowrap;
@@ -676,8 +680,9 @@ kbd {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--c-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--c-surface);
+  box-shadow: var(--shadow-card);
   overflow: hidden;
 }
 .ticket-head {
@@ -838,7 +843,7 @@ kbd {
   padding: var(--space-sm) var(--space-lg);
   border-bottom: 1px solid var(--c-border-subtle);
   background: var(--c-header);
-  box-shadow: var(--shadow-1);
+  box-shadow: var(--shadow-card);
 }
 .ss-heading {
   display: grid;
@@ -931,6 +936,7 @@ kbd {
   position: absolute;
   top: var(--space-xs);
   right: var(--space-xs);
+  box-shadow: 0 0 0 2px var(--c-header);
 }
 .ss-bottom {
   position: fixed;
@@ -977,7 +983,7 @@ kbd {
   min-width: 220px;
   padding: var(--space-sm);
   border: 1px solid var(--c-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--c-surface-raised);
   box-shadow: var(--shadow-2);
 }
@@ -1019,7 +1025,7 @@ kbd {
   width: min(300px, calc(100vw - 2 * var(--space-lg)));
   padding: var(--space-sm);
   border: 1px solid var(--c-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--c-surface-raised);
   box-shadow: var(--shadow-2);
 }

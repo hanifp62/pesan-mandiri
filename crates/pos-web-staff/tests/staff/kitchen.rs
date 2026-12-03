@@ -66,8 +66,8 @@ async fn the_board_and_the_page_carry_no_money() {
     let (_, html) = text_of(res).await;
     assert!(!html.contains("Rp"), "no money on the kitchen page");
     assert!(
-        html.contains("data-theme=\"dark\""),
-        "dark by default (D-47)"
+        html.contains("data-theme=\"light\""),
+        "light by default for consistent staff theming"
     );
     assert!(html.contains(paid.order.queue_code.clone().unwrap_or_default().as_str()));
     assert!(html.contains("Mulai Siapkan"));

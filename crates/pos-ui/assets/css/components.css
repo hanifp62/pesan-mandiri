@@ -39,13 +39,19 @@
   width: 20px;
   height: 20px;
 }
-/* Hover tints the face toward --btn-hover (default: the ink, fine for the light and dark
-   neutral buttons). Filled buttons set it below so their label never drops under 4.5:1. */
-.btn:hover:not(:disabled, [aria-disabled="true"]) {
-  background: color-mix(in srgb, var(--btn-bg) 90%, var(--btn-hover, var(--btn-ink)));
-}
+/* Hover tints the face toward --btn-hover on hover-capable pointers only (no stuck tap state). */
 .btn:active:not(:disabled, [aria-disabled="true"]) {
-  transform: translateY(1px);
+  transform: scale(0.96);
+}
+@media (hover: hover) {
+  .btn:hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--btn-bg) 90%, var(--btn-hover, var(--btn-ink)));
+  }
+  .btn-ghost:hover:not(:disabled),
+  .btn-danger-ghost:hover:not(:disabled) {
+    background: none;
+    box-shadow: inset 0 0 0 1px;
+  }
 }
 /* 9.2: every filled primary and every large button is 48 px; the rest 44 px. */
 .btn-primary,
@@ -64,6 +70,11 @@
   --btn-ink: var(--c-on-action);
   --btn-edge: var(--c-action);
   --btn-hover: var(--btn-bg);
+}
+.btn-primary,
+.totals,
+.item-card {
+  box-shadow: var(--shadow-card);
 }
 .btn-danger {
   --btn-bg: var(--color-semantic-danger);
@@ -91,13 +102,7 @@
 .btn-danger-ghost {
   --btn-ink: var(--color-semantic-danger-text);
 }
-/* Ghost hover draws a ring in the label color instead of tinting the face: any tint under
-   colored text near 4.5:1 drops it below (an 8% tint gave "Batalkan" 4.44:1 on white). */
-.btn-ghost:hover:not(:disabled),
-.btn-danger-ghost:hover:not(:disabled) {
-  background: none;
-  box-shadow: inset 0 0 0 1px;
-}
+/* Ghost hover rule grouped in @media (hover: hover) above. */
 .btn:disabled,
 .btn[aria-disabled="true"] {
   opacity: 0.55;
@@ -383,7 +388,7 @@
   align-items: center;
   gap: var(--space-xs) var(--space-sm);
   padding: var(--space-sm) var(--space-lg);
-  border-bottom: 1px dashed var(--c-border-control);
+  border-bottom: 1px solid var(--c-border-subtle);
   background: var(--c-surface);
   color: var(--c-ink);
   font-size: var(--fs-ui-label);
@@ -582,6 +587,7 @@
 .dialog-body {
   padding: var(--space-md) var(--space-xl) var(--space-lg);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .dialog-actions,
 .dialog-actions > form {
@@ -874,7 +880,7 @@
   gap: var(--space-sm) var(--space-md);
   padding: var(--space-md);
   border: 1px solid var(--c-border-subtle);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   background: var(--c-surface);
 }
 .item-card-body {
@@ -912,7 +918,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
 }
 .item-card-open:focus-visible {
   outline: none;
@@ -954,8 +960,16 @@
 .item-card-media > .monogram {
   width: 100%;
   height: 100%;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   object-fit: cover;
+}
+.item-card-media > .monogram {
+  background: var(--c-canvas);
+  border: 1px solid var(--c-border-subtle);
+}
+.item-card-foot .btn {
+  --btn-edge: var(--c-action);
+  --btn-ink: var(--c-action-text);
 }
 /* Sold out (10.1 C1): photo at 0.45, the add button stays in place, natively disabled. */
 .item-card.is-soldout .item-card-media > img {

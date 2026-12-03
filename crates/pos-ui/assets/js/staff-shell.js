@@ -36,16 +36,24 @@ const COPY = {
 };
 
 // ---- theme ------------------------------------------------------------------------------------
+const STAFF_THEME_COOKIES = ["pm_theme_staff", "pm_theme_kasir", "pm_theme_antrean", "pm_theme_admin"];
+
 function applyTheme(theme) {
-  document.documentElement.setAttribute("data-theme", theme);
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  root.setAttribute("data-theme", theme);
+  void root.offsetHeight;
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.setAttribute("content", theme);
+  const secure = location.protocol === "https:" ? "; Secure" : "";
+  const names = new Set(STAFF_THEME_COOKIES);
   const cookie = body.dataset.themeCookie;
-  if (cookie && /^pm_theme_[a-z]+$/.test(cookie)) {
-    const secure = location.protocol === "https:" ? "; Secure" : "";
-    document.cookie = `${cookie}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+  if (cookie && /^pm_theme_[a-z]+$/.test(cookie)) names.add(cookie);
+  for (const name of names) {
+    document.cookie = `${name}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   }
   for (const t of document.querySelectorAll("[data-theme-toggle]")) t.checked = theme === "dark";
+  requestAnimationFrame(() => root.classList.remove("theme-switching"));
 }
 
 for (const toggle of document.querySelectorAll("[data-theme-toggle]")) {

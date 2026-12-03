@@ -23,7 +23,7 @@ body { --cs-line: 1px solid var(--c-border-subtle); --cs-pad: var(--space-md) va
 }
 .cat-chip {
   flex: none; display: flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-lg);
-  border: 1px solid var(--c-border-control); border-radius: var(--radius-pill); background: var(--c-surface);
+  border: 1px solid var(--c-border-subtle); border-radius: var(--radius-pill); background: var(--c-surface);
   font-weight: 600; white-space: nowrap;
 }
 .cat-chip[aria-current] { border-color: var(--c-selected); background: var(--c-selected); color: var(--c-on-selected); }

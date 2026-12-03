@@ -4,7 +4,8 @@
 //! its "Lainnya" menu, 10.2 S4; no money anywhere, 06 SEC-58), a voided ticket with "BATAL /
 //! VOID: STOP MASAK" staying in the column and place it had (03 S4.4), the "Atur Ketersediaan"
 //! and "Baru Selesai" dialogs, the new-day Habis reminder,
-//! the sound gate and the wake lock state. Dark by default (`pm_theme_antrean`, D-47).
+//! the sound gate and the wake lock state. Light by default (consistent across all staff
+//! surfaces, synced via `pm_theme_staff` and `pm_theme_antrean`).
 //! `antrean.js` adds the one-tap transitions with the 5 s undo, Kembalikan, Panggil Ulang, the
 //! live stream and the ticket sound.
 
@@ -238,7 +239,7 @@ fn page_body(board: &BoardSnapshot, offset: i32) -> Markup {
                 }
                 div class="kb-status" {
                     span data-sound-off hidden { (status_chip(ChipKind::Warning, Icon::SpeakerSlash, ui_copy::TICKET_SOUND_OFF)) }
-                    span data-awake hidden { (status_chip(ChipKind::Success, Icon::Check, copy::SCREEN_AWAKE)) }
+                    span data-awake hidden { (status_chip(ChipKind::Neutral, Icon::Check, copy::SCREEN_AWAKE)) }
                 }
                 div class="kb-tools" {
                     (button(&ButtonSpec::new(&copy::availability_button(sold_out.len())).icon(Icon::SlidersHorizontal)
