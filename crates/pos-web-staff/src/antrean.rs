@@ -5,7 +5,7 @@
 //! VOID: STOP MASAK" staying in the column and place it had (03 S4.4), the "Atur Ketersediaan"
 //! and "Baru Selesai" dialogs, the new-day Habis reminder,
 //! the sound gate and the wake lock state. Light by default (consistent across all staff
-//! surfaces, synced via `pm_theme_staff` and `pm_theme_antrean`).
+//! surfaces, synced via `pm_theme_kasir`, `pm_theme_antrean`, and `pm_theme_admin`).
 //! `antrean.js` adds the one-tap transitions with the 5 s undo, Kembalikan, Panggil Ulang, the
 //! live stream and the ticket sound.
 

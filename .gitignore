@@ -1,11 +1,5 @@
 # Rust build artifacts
 /target/
-backend/target/
-
-# Frontend build artifacts & dependencies
-frontend/node_modules/
-frontend/dist/
-.firebase/
 
 # Local runtime data, SQLite databases, backups, and uploads
 /data/

@@ -109,13 +109,28 @@ globalThis.getComputedStyle = (el) => ({
 });
 // The kitchen board's "Lainnya" menus (10.2 S4) exist only while their tickets do.
 let openMenus = [];
+const themeToggle = new FakeElement("input");
+themeToggle.checked = false;
+const writtenCookies = [];
 
 const doc = new EventTarget();
 doc.body = new FakeElement("body");
 doc.documentElement = new FakeElement("html");
+Object.defineProperty(doc, "cookie", {
+  get() {
+    return writtenCookies.join("; ");
+  },
+  set(v) {
+    writtenCookies.push(String(v));
+  },
+});
 const selectors = { "[data-conn-chip]": chip, ".ss-header": header };
 doc.querySelector = (selector) => selectors[selector] || null;
-doc.querySelectorAll = (selector) => (selector.includes("details.ticket-more") ? openMenus : []);
+doc.querySelectorAll = (selector) => {
+  if (selector.includes("details.ticket-more")) return openMenus;
+  if (selector === "[data-theme-toggle]") return [themeToggle];
+  return [];
+};
 doc.getElementById = (id) => byId[id] || null;
 doc.contains = () => true;
 doc.activeElement = null;
@@ -274,4 +289,16 @@ test("the phone header sticks at minus its context row; the stuck height feeds t
   observers[0]();
   assert.equal(header.style.props["--ss-ctx-h"], "64px");
   assert.equal(doc.documentElement.style.props["--ss-stuck-h"], "56px", "still one 56 px row stays");
+});
+
+test("theme toggle syncs only the three 8.F per-area theme cookies", () => {
+  writtenCookies.length = 0;
+  themeToggle.checked = true;
+  themeToggle.dispatchEvent(new Event("change"));
+  assert.equal(doc.documentElement.getAttribute("data-theme"), "dark");
+  const names = writtenCookies.map((line) => line.split("=")[0]);
+  assert.deepEqual(names, ["pm_theme_kasir", "pm_theme_antrean", "pm_theme_admin"]);
+  for (const line of writtenCookies) {
+    assert.ok(line.includes("=dark; Path=/; Max-Age=31536000; SameSite=Lax"), line);
+  }
 });

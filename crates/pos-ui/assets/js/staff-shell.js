@@ -36,7 +36,8 @@ const COPY = {
 };
 
 // ---- theme ------------------------------------------------------------------------------------
-const STAFF_THEME_COOKIES = ["pm_theme_staff", "pm_theme_kasir", "pm_theme_antrean", "pm_theme_admin"];
+// Sync the three 8.F per-area cookies together so switching staff areas never jumps themes.
+const STAFF_THEME_COOKIES = ["pm_theme_kasir", "pm_theme_antrean", "pm_theme_admin"];
 
 function applyTheme(theme) {
   const root = document.documentElement;
@@ -46,14 +47,13 @@ function applyTheme(theme) {
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.setAttribute("content", theme);
   const secure = location.protocol === "https:" ? "; Secure" : "";
-  const names = new Set(STAFF_THEME_COOKIES);
-  const cookie = body.dataset.themeCookie;
-  if (cookie && /^pm_theme_[a-z]+$/.test(cookie)) names.add(cookie);
-  for (const name of names) {
+  for (const name of STAFF_THEME_COOKIES) {
     document.cookie = `${name}=${theme}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
   }
   for (const t of document.querySelectorAll("[data-theme-toggle]")) t.checked = theme === "dark";
-  requestAnimationFrame(() => root.classList.remove("theme-switching"));
+  const finish = () => root.classList.remove("theme-switching");
+  if (typeof requestAnimationFrame === "function") requestAnimationFrame(finish);
+  else finish();
 }
 
 for (const toggle of document.querySelectorAll("[data-theme-toggle]")) {
