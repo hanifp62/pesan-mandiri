@@ -15,23 +15,42 @@ export function esc(val) {
 }
 
 export function monogramText(name) {
-  const words = String(name || "PM").trim().split(/\s+/).filter(Boolean);
+  const words = String(name || "PM")
+    .replace(/[^A-Za-z0-9\s]/g, " ")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   if (words.length >= 2) return `${words[0][0]}${words[1][0]}`.toUpperCase();
-  return String(name || "PM").slice(0, 2).toUpperCase();
+  return (words[0] || "PM").slice(0, 2).toUpperCase();
+}
+
+export function statusMetaFor(status) {
+  return {
+    awaiting_payment: { label: "Menunggu QRIS", chip: "chip-warning" },
+    awaiting_cash: { label: "Menunggu Tunai", chip: "chip-warning" },
+    queued: { label: "Masuk Antrean", chip: "chip-info" },
+    preparing: { label: "Sedang Disiapkan", chip: "chip-info" },
+    ready: { label: "Siap Diambil", chip: "chip-success" },
+    picked_up: { label: "Sudah Diambil", chip: "chip-success" },
+    cancelled: { label: "Dibatalkan", chip: "chip-danger" },
+    voided: { label: "Void", chip: "chip-danger" },
+  }[status] || { label: status, chip: "" };
 }
 
 export function demoSwitcherBar(currentPath, appVersion) {
   const links = [
-    { href: "/", label: "Beranda Simulasi", match: (p) => p === "/" },
-    { href: "/q/demo-meja-5", label: "Pelanggan (Meja 5)", match: (p) => p.startsWith("/q/") || p.startsWith("/o/") || p.startsWith("/pesanan/") },
+    { href: "/", label: "Beranda", match: (p) => p === "/" },
+    { href: "/q/demo-meja-5", label: "QR Meja 5", match: (p) => p.startsWith("/q/") || p.startsWith("/o/") || p.startsWith("/pesanan/") },
+    { href: "/preorder", label: "Pre-Order Kelas", match: (p) => p.startsWith("/preorder") },
     { href: "/staff/kasir", label: "Kasir", match: (p) => p.startsWith("/staff/kasir") },
     { href: "/staff/antrean", label: "Dapur", match: (p) => p.startsWith("/staff/antrean") },
-    { href: "/staff/menu", label: "Admin", match: (p) => p.startsWith("/staff/menu") || p.startsWith("/staff/meja") || p.startsWith("/staff/laporan") || p.startsWith("/staff/pengaturan") },
+    { href: "/staff/laporan", label: "Laporan SDG", match: (p) => p.startsWith("/staff/laporan") },
+    { href: "/staff/menu", label: "Admin", match: (p) => p.startsWith("/staff/menu") || p.startsWith("/staff/meja") || p.startsWith("/staff/pengaturan") },
     { href: "/tv/demo", label: "Monitor TV", match: (p) => p.startsWith("/tv/") },
   ];
   return `
     <div class="demo-switcher no-print" role="region" aria-label="Navigasi simulasi Pesan Mandiri">
-      <span>Pesan Mandiri v${esc(appVersion)} [Contoh Simulasi]</span>
+      <span class="demo-switcher-label">Pesan Mandiri v${esc(appVersion)} [Contoh Simulasi]</span>
       <nav class="demo-switcher-links" aria-label="Pindah layar simulasi">
         ${links.map((l) => `<a class="demo-switcher-link" href="${l.href}" data-nav ${l.match(currentPath) ? 'aria-current="page"' : ""}>${esc(l.label)}</a>`).join("")}
       </nav>
@@ -43,6 +62,17 @@ export function renderLanding(state, appVersion) {
   const pendingCash = state.orders.filter((o) => o.status === "awaiting_cash").length;
   const activeKitchen = state.orders.filter((o) => ["queued", "preparing", "ready"].includes(o.status)).length;
   const activeTables = state.tables.filter((t) => t.active);
+  const showcaseIds = [
+    "item_mie_goreng",
+    "item_ayam_geprek",
+    "item_mie_kuah",
+    "item_tahu_crispy",
+    "item_jeruk_peras",
+    "item_kopi_susu",
+  ];
+  const showcaseItems = showcaseIds
+    .map((id) => state.items.find((i) => i.id === id && !i.archived))
+    .filter(Boolean);
 
   return `
     ${demoSwitcherBar("/", appVersion)}
@@ -52,19 +82,20 @@ export function renderLanding(state, appVersion) {
           <div class="hub-brand">
             <img class="hub-logo" src="/assets/ui/icons/logo-mark.svg" alt="" width="40" height="40">
             <div>
-              <h1 class="text-display">Pesan Mandiri</h1>
-              <p class="text-muted">Simulasi Interaktif v${esc(appVersion)} · ${esc(state.outlet.name)} [Contoh Simulasi]</p>
+              <h1 class="text-display">KantinKita · Pesan Mandiri</h1>
+              <p class="text-muted">Kantin Tanpa Kertas, Antre Lebih Singkat · SDG 8 &amp; SDG 12 · v${esc(appVersion)}</p>
             </div>
           </div>
           <div class="hub-actions">
-            <a class="btn btn-primary btn-lg" href="/q/demo-meja-5" data-nav>${iconSvg("qr")} Buka Menu QR Meja 5</a>
+            <a class="btn btn-primary btn-lg" href="/q/demo-meja-5" data-nav>${iconSvg("qr")} Menu QR Meja 5</a>
+            <a class="btn btn-lg" href="/preorder" data-nav>${iconSvg("clock")} Pre-Order Kelas</a>
             <a class="btn btn-lg" href="/staff/login" data-nav>${iconSvg("cash")} Masuk Staf</a>
           </div>
         </div>
         <p>
-          Coba alur lengkap sistem kasir (POS) dan pemesanan mandiri QR meja langsung di browser tanpa instalasi.
-          Buka Pelanggan, Kasir, Dapur, Admin, dan Monitor TV pada tab terpisah untuk melihat sinkronisasi pesanan,
-          bunyi bel dapur, serta panggilan suara Bahasa Indonesia secara langsung.
+          Sistem pemesanan digital gratis tanpa instalasi (PWA) untuk usaha mikro kantin kampus.
+          Mendukung QR meja, pre-order slot ambil dari kelas, jalur kasir (tunai &amp; QRIS statis), layar dapur tiga kolom,
+          monitor antrean TV bersuara Bahasa Indonesia, serta pencatatan sisa porsi dan rekap dampak SDG 8 &amp; SDG 12.
         </p>
         <div class="hub-actions">
           <a class="btn" href="https://github.com/hanifp62/pesan-mandiri/releases/latest" target="_blank" rel="noopener noreferrer">${iconSvg("download")} Unduh Aplikasi Offline v${esc(appVersion)}</a>
@@ -72,6 +103,31 @@ export function renderLanding(state, appVersion) {
           <button type="button" class="btn btn-ghost" data-action="reset-demo">${iconSvg("undo")} Reset Data Simulasi</button>
         </div>
       </section>
+
+      ${showcaseItems.length ? `
+        <section class="hub-showcase" aria-labelledby="hub-showcase-title">
+          <div class="hub-showcase-head">
+            <div>
+              <h2 id="hub-showcase-title" class="text-heading-md">Pratinjau Menu ${esc(state.outlet.name)}</h2>
+              <p class="text-muted">12 menu lengkap dengan foto, level pedas, dan ketersediaan realtime.</p>
+            </div>
+            <a class="btn btn-ghost" href="/q/demo-meja-5" data-nav>Lihat Semua Menu ${iconSvg("arrowRight", 16)}</a>
+          </div>
+          <div class="hub-photo-grid">
+            ${showcaseItems.map((item) => `
+              <a class="hub-photo-card" href="/q/demo-meja-5" data-nav>
+                ${item.photoUrl
+                  ? `<img src="${esc(item.photoUrl)}" alt="${esc(item.name)}" width="720" height="540" decoding="async">`
+                  : `<span class="monogram">${esc(monogramText(item.name))}</span>`}
+                <div class="hub-photo-meta">
+                  <span class="hub-photo-name">${esc(item.name)}</span>
+                  <span class="hub-photo-price num">${esc(rupiah(item.price))}</span>
+                </div>
+              </a>
+            `).join("")}
+          </div>
+        </section>
+      ` : ""}
 
       <section class="hub-grid" aria-label="Pilih permukaan simulasi">
         <article class="hub-card">
@@ -84,7 +140,7 @@ export function renderLanding(state, appVersion) {
               <span class="hub-card-icon">${iconSvg("qr")}</span>
             </div>
             <p>
-              Pilih menu dengan level pedas, penyajian, topping, dan catatan. Bayar lewat simulator QRIS untuk langsung masuk antrean,
+              Pilih menu dengan foto, level pedas, penyajian, topping, dan catatan. Bayar lewat simulator QRIS untuk langsung masuk antrean,
               atau pilih Tunai untuk mendapatkan kode tagihan yang diproses di layar Kasir.
             </p>
             <div class="hub-table-pills" aria-label="Pilih meja simulasi">
@@ -93,8 +149,9 @@ export function renderLanding(state, appVersion) {
           </div>
           <div class="hub-actions">
             <a class="btn btn-primary" href="/q/demo-meja-5" data-nav>Buka Meja 5</a>
-            <a class="btn" href="/o/${esc(state.outlet.slug)}" data-nav>Pesan Bungkus</a>
-            <a class="btn btn-ghost" href="/riwayat" data-nav>Riwayat Pesanan</a>
+            <a class="btn" href="/preorder" data-nav>Pre-Order Kelas</a>
+            <a class="btn" href="/o/${esc(state.outlet.slug)}" data-nav>Bungkus</a>
+            <a class="btn btn-ghost" href="/riwayat" data-nav>Riwayat</a>
           </div>
         </article>
 
@@ -154,7 +211,7 @@ export function renderLanding(state, appVersion) {
             </div>
             <p>
               Monitor antrean 16:9 dengan suara panggilan otomatis Bahasa Indonesia (bebas data pribadi pembeli sesuai UU PDP),
-              serta backoffice Pemilik untuk kelola menu, cetak QR meja, void ber-PIN, dan ekspor CSV Excel.
+              serta backoffice Pemilik untuk kelola menu, foto, cetak QR meja, void ber-PIN, dan ekspor CSV Excel.
             </p>
             <div class="hub-pin-list">
               <span>Akun Pemilik: <strong>PEMILIK</strong> · PIN <strong>111111</strong></span>
@@ -178,30 +235,41 @@ export function renderLanding(state, appVersion) {
 function customerHeader(state, badgeText) {
   return `
     <div class="demo-banner" role="note">
-      ${esc(state.outlet.name)} [Contoh Simulasi]: seluruh transaksi pada situs ini adalah simulasi.
+      <span class="demo-label">Simulasi</span>
+      <span>${esc(state.outlet.name)} [Contoh Simulasi]: seluruh transaksi pada situs ini adalah simulasi.</span>
     </div>
     <header class="cs-header">
-      <div class="cs-brand">
+      <a class="cs-brand" href="/" data-nav aria-label="Beranda ${esc(state.outlet.name)}">
         <span class="monogram" aria-hidden="true">${esc(monogramText(state.outlet.name))}</span>
         <span class="cs-outlet">${esc(state.outlet.name)}</span>
-      </div>
-      <span class="identifier-badge">${esc(badgeText)}</span>
+      </a>
+      <span class="idb">
+        <span class="idb-part">${esc(badgeText)}</span>
+      </span>
     </header>
   `;
 }
 
-export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, activeCategoryId, appVersion, errorMessage = "" }) {
+export function renderCustomerMenu(state, { mode, table, pickupSlot = "12.00", cart, checkoutOpen, activeCategoryId, searchQuery = "", appVersion, errorMessage = "" }) {
   const outlet = state.outlet;
-  const badgeText = mode === "dine_in" && table ? table.label : "Bungkus";
+  const badgeText = mode === "dine_in" && table ? table.label : mode === "preorder" ? `Pre-Order ${pickupSlot}` : "Bungkus";
+  const currentHref = mode === "dine_in" && table ? `/q/${table.qrToken}` : mode === "preorder" ? "/preorder" : `/o/${outlet.slug}`;
+  const slots = (state.pickupSlots || []).map((s) => {
+    const used = state.orders.filter(
+      (o) => o.serviceMode === "preorder" && o.pickupSlot === s.time && !["cancelled", "voided"].includes(o.status)
+    ).length;
+    return { ...s, used, remaining: Math.max(0, s.quota - used) };
+  });
   const visibleItems = state.items.filter((i) => !i.archived);
   const cats = state.categories.filter((c) => visibleItems.some((i) => i.categoryId === c.id));
   const cartQty = cart.reduce((sum, l) => sum + l.qty, 0);
   const cartTotal = cart.reduce((sum, l) => sum + l.lineTotal, 0);
   const readOnly = !outlet.acceptingOrders;
+  const normQuery = String(searchQuery || "").trim().toLowerCase();
 
   if (checkoutOpen) {
     return `
-      ${demoSwitcherBar(mode === "dine_in" && table ? `/q/${table.qrToken}` : `/o/${outlet.slug}`, appVersion)}
+      ${demoSwitcherBar(currentHref, appVersion)}
       ${customerHeader(state, badgeText)}
       <main id="main" class="cs-main checkout page-pad stack stack-lg" tabindex="-1">
         <div class="cluster checkout-head">
@@ -213,10 +281,13 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
         ${errorMessage ? `<div class="banner banner-danger" role="alert"><p class="banner-title">Tidak dapat mengirim pesanan</p><div class="banner-body"><p>${esc(errorMessage)}</p></div></div>` : ""}
 
         ${cart.length === 0 ? `
-          <div class="empty-state stack stack-sm">
-            <p class="text-heading-md">Keranjang masih kosong</p>
-            <p class="text-muted">Tambahkan minimal satu menu untuk melanjutkan pembayaran.</p>
-            <button type="button" class="btn btn-primary" data-action="close-checkout">Pilih Menu</button>
+          <div class="state">
+            <span class="state-icon">${iconSvg("bag", 28)}</span>
+            <p class="state-title">Keranjang masih kosong</p>
+            <p class="state-body">Tambahkan minimal satu menu untuk melanjutkan pembayaran.</p>
+            <div class="state-actions">
+              <button type="button" class="btn btn-primary" data-action="close-checkout">Pilih Menu</button>
+            </div>
           </div>
         ` : `
           <ul class="list-plain stack stack-sm">
@@ -227,7 +298,7 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
                   ${line.options.length ? `<p class="text-muted">${esc(line.options.map((o) => o.name).join(", "))}</p>` : ""}
                   ${line.note ? `<p class="demo-note-badge">Catatan: ${esc(line.note)}</p>` : ""}
                 </div>
-                <p class="num">${esc(rupiah(line.lineTotal))}</p>
+                <p class="price num">${esc(rupiah(line.lineTotal))}</p>
                 <div class="cart-line-actions">
                   <div class="stepper">
                     <button type="button" class="btn btn-icon" data-cart-dec="${idx}" aria-label="Kurangi ${esc(line.name)}">${iconSvg("minus", 16)}</button>
@@ -240,22 +311,37 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
             `).join("")}
           </ul>
 
-          <form id="checkout-form" class="stack stack-lg" data-service-mode="${esc(mode)}" data-table-token="${esc(table ? table.qrToken : "")}">
+          <form id="checkout-form" class="stack stack-lg" data-service-mode="${esc(mode)}" data-table-token="${esc(table ? table.qrToken : "")}" data-pickup-slot="${esc(mode === "preorder" ? pickupSlot : "")}">
+            ${mode === "preorder" ? `
+              <fieldset class="fieldset stack stack-sm">
+                <legend>Slot Waktu Ambil Pre-Order</legend>
+                <div class="hub-table-pills">
+                  ${slots.filter((s) => s.remaining > 0).map((s) => `
+                    <button type="button" class="btn ${pickupSlot === s.time ? "btn-primary" : ""}" data-select-slot="${esc(s.time)}">
+                      ${esc(s.time)} (${s.remaining}/${s.quota})
+                    </button>
+                  `).join("")}
+                </div>
+                <p class="field-help">Pesanan masuk dapur otomatis 15 menit sebelum slot. Batas ambil 30 menit setelah siap.</p>
+              </fieldset>
+            ` : ""}
             <fieldset class="fieldset stack stack-sm">
               <legend>Metode Pembayaran</legend>
               <div class="choice-row">
                 <label class="radio-card">
-                  <input type="radio" name="paymentMethod" value="qris" checked>
-                  <span class="stack stack-xs">
-                    <strong>QRIS (Otomatis Lunas)</strong>
-                    <span class="text-muted">Pindai QR atau coba tombol simulator lunas, tanpa biaya tambahan.</span>
+                  <input class="radio-card-input" type="radio" name="paymentMethod" value="qris" ${mode === "preorder" ? "" : "checked"}>
+                  <span>${iconSvg("qr")}</span>
+                  <span>
+                    <span class="radio-card-title">QRIS (Otomatis / Statis)</span>
+                    <span class="radio-card-body">MDR 0% usaha mikro BI, tanpa biaya tambahan.</span>
                   </span>
                 </label>
                 <label class="radio-card">
-                  <input type="radio" name="paymentMethod" value="cash">
-                  <span class="stack stack-xs">
-                    <strong>Tunai di Kasir</strong>
-                    <span class="text-muted">Dapatkan kode tagihan 6 karakter untuk dibayar di kasir.</span>
+                  <input class="radio-card-input" type="radio" name="paymentMethod" value="cash" ${mode === "preorder" ? "checked" : ""}>
+                  <span>${iconSvg("cash")}</span>
+                  <span>
+                    <span class="radio-card-title">${mode === "preorder" ? "Bayar di Kasir Saat Ambil" : "Tunai / QRIS di Kasir"}</span>
+                    <span class="radio-card-body">Dapatkan kode tagihan 6 karakter untuk konfirmasi di kasir.</span>
                   </span>
                 </label>
               </div>
@@ -272,12 +358,16 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
               <input class="input" id="cust-note" name="orderNote" maxlength="160" placeholder="Contoh: sedotan dipisah" autocomplete="off">
             </div>
 
-            <div class="totals stack stack-xs">
-              <div class="cluster u-between">
-                <span>Total Pembayaran (${cartQty} item)</span>
-                <strong class="num text-heading-md">${esc(rupiah(cartTotal))}</strong>
+            <dl class="totals">
+              <div class="totals-row is-fee">
+                <dt>Biaya layanan</dt>
+                <dd>Rp0</dd>
               </div>
-            </div>
+              <div class="totals-row is-total">
+                <dt>Total (${cartQty} item)</dt>
+                <dd>${esc(rupiah(cartTotal))}</dd>
+              </div>
+            </dl>
 
             <div class="checkout-bar">
               <button type="submit" class="btn btn-primary btn-lg btn-block" ${readOnly ? "disabled" : ""}>
@@ -294,11 +384,29 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
     `;
   }
 
+  let matchedCount = 0;
+
   return `
-    ${demoSwitcherBar(mode === "dine_in" && table ? `/q/${table.qrToken}` : `/o/${outlet.slug}`, appVersion)}
+    ${demoSwitcherBar(currentHref, appVersion)}
     ${customerHeader(state, badgeText)}
     <main id="main" class="cs-main ${readOnly ? "is-read-only" : ""}" tabindex="-1">
       <div class="menu-banners page-pad">
+        ${mode === "preorder" ? `
+          <div class="banner banner-info" role="region" aria-label="Pilih slot pre-order dari kelas">
+            ${iconSvg("clock")}
+            <p class="banner-title">Pre-Order dari Kelas · Slot Ambil ${esc(pickupSlot)}</p>
+            <div class="banner-body stack stack-xs">
+              <p>Pesan dari kelas, ambil tanpa antre saat jam istirahat. Pilih jam ambil di bawah:</p>
+              <div class="hub-table-pills">
+                ${slots.filter((s) => s.remaining > 0).map((s) => `
+                  <button type="button" class="btn ${pickupSlot === s.time ? "btn-primary" : ""}" data-select-slot="${esc(s.time)}">
+                    ${esc(s.time)} (${s.remaining} slot)
+                  </button>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        ` : ""}
         ${readOnly ? `
           <div class="banner banner-warning" role="status">
             ${iconSvg("clock")}
@@ -316,32 +424,61 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
         `).join("")}
       </nav>
 
-      <div class="menu-sections page-pad stack stack-xl">
+      <div class="menu-sections page-pad stack stack-lg">
         <h1 class="sr-only">Daftar Menu ${esc(outlet.name)} (${esc(badgeText)})</h1>
+
+        <div class="demo-search-bar" role="search" aria-label="Cari menu">
+          <div class="demo-search-field">
+            <span class="demo-search-icon" aria-hidden="true">${iconSvg("search", 18)}</span>
+            <label class="sr-only" for="cs-menu-search">Cari menu makanan atau minuman</label>
+            <input class="input demo-search-input" id="cs-menu-search" type="search" value="${esc(searchQuery)}" placeholder="Cari menu (misal: mie, nasi, kopi)..." autocomplete="off">
+          </div>
+          <button type="button" class="btn btn-ghost" data-clear-search="customer" ${normQuery ? "" : "hidden"}>Hapus</button>
+        </div>
+
         ${cats.map((c) => {
           const catItems = visibleItems.filter((i) => i.categoryId === c.id);
+          const matchingInCat = catItems.filter((i) => !normQuery || `${i.name} ${i.description}`.toLowerCase().includes(normQuery));
+          matchedCount += matchingInCat.length;
           return `
-            <section class="menu-section" id="cat-${esc(c.id)}" aria-labelledby="title-${esc(c.id)}">
+            <section class="menu-section" id="cat-${esc(c.id)}" data-menu-section aria-labelledby="title-${esc(c.id)}" ${matchingInCat.length === 0 ? "hidden" : ""}>
               <h2 class="menu-section-title" id="title-${esc(c.id)}">${esc(c.name)}</h2>
-              <div class="menu-grid">
+              <div class="item-list item-list-grid">
                 ${catItems.map((item) => {
+                  const isMatch = !normQuery || `${item.name} ${item.description}`.toLowerCase().includes(normQuery);
                   const inCartQty = cart.filter((l) => l.itemId === item.id).reduce((s, l) => s + l.qty, 0);
+                  const simpleIdx = item.groupIds.length === 0
+                    ? cart.findIndex((l) => l.itemId === item.id && l.optionIds.length === 0 && !l.note)
+                    : -1;
                   return `
-                    <article class="item-card ${item.available ? "" : "is-soldout"}">
+                    <article class="item-card ${item.available ? "" : "is-soldout"}" data-menu-card data-search-text="${esc(`${item.name} ${item.description}`.toLowerCase())}" ${isMatch ? "" : "hidden"}>
                       <div class="item-card-media" aria-hidden="true">
-                        <span class="monogram monogram-lg">${esc(monogramText(item.name))}</span>
+                        ${item.photoUrl
+                          ? `<img src="${esc(item.photoUrl)}" alt="" width="96" height="96" loading="lazy" decoding="async">`
+                          : `<span class="monogram">${esc(monogramText(item.name))}</span>`}
                       </div>
-                      <div class="item-card-body stack stack-2xs">
-                        <h3 class="item-card-name">${esc(item.name)}</h3>
-                        <p class="item-card-desc text-muted">${esc(item.description)}</p>
+                      <div class="item-card-body">
+                        <h3 class="item-card-name">
+                          <button type="button" class="item-card-open" data-open-detail="${esc(item.id)}">${esc(item.name)}</button>
+                        </h3>
+                        <p class="item-card-desc">${esc(item.description)}</p>
+                        <p class="item-card-meta">~${item.prepMinutes} menit${item.groupIds.length ? " · Pilihan opsi" : ""}</p>
                       </div>
                       <div class="item-card-foot">
-                        <span class="item-card-price num">${esc(rupiah(item.price))}</span>
-                        ${item.available ? `
-                          <button type="button" class="btn item-card-add" data-open-item="${esc(item.id)}" ${readOnly ? "disabled" : ""}>
-                            ${inCartQty > 0 ? `+ Tambah (${inCartQty})` : "+ Tambah"}
-                          </button>
-                        ` : `<span class="chip chip-danger">Habis</span>`}
+                        <span class="item-card-price price num">${esc(rupiah(item.price))}</span>
+                        ${item.available ? (
+                          simpleIdx >= 0 && !readOnly ? `
+                            <div class="stepper" aria-label="Jumlah ${esc(item.name)}">
+                              <button type="button" class="btn btn-icon" data-cart-dec="${simpleIdx}" aria-label="Kurangi ${esc(item.name)}">${iconSvg("minus", 16)}</button>
+                              <span class="stepper-value num">${cart[simpleIdx].qty}</span>
+                              <button type="button" class="btn btn-icon" data-cart-inc="${simpleIdx}" aria-label="Tambah ${esc(item.name)}">${iconSvg("plus", 16)}</button>
+                            </div>
+                          ` : `
+                            <button type="button" class="btn item-card-add" data-open-item="${esc(item.id)}" ${readOnly ? "disabled" : ""}>
+                              ${inCartQty > 0 ? `+ Tambah (${inCartQty})` : "+ Tambah"}
+                            </button>
+                          `
+                        ) : `<span class="chip chip-danger">Habis</span>`}
                       </div>
                     </article>
                   `;
@@ -350,6 +487,15 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
             </section>
           `;
         }).join("")}
+
+        <div id="cs-search-empty" class="state" ${matchedCount === 0 ? "" : "hidden"}>
+          <span class="state-icon">${iconSvg("search", 28)}</span>
+          <p class="state-title">Menu tidak ditemukan</p>
+          <p class="state-body">Tidak ada menu yang cocok dengan kata pencarian tersebut. Coba kata kunci lain atau tampilkan semua menu.</p>
+          <div class="state-actions">
+            <button type="button" class="btn btn-primary" data-clear-search="customer">Tampilkan Semua Menu</button>
+          </div>
+        </div>
       </div>
 
       ${cartQty > 0 ? `
@@ -370,46 +516,59 @@ export function renderCustomerMenu(state, { mode, table, cart, checkoutOpen, act
 
 export function renderItemOptionDialog(state, item) {
   const groups = item.groupIds.map((gid) => state.optionGroups.find((g) => g.id === gid)).filter(Boolean);
+  const canOrder = item.available && state.outlet.acceptingOrders;
   return `
-    <dialog id="pm-item-dialog" class="demo-dialog" aria-labelledby="pm-item-title">
-      <div class="demo-dialog-head">
+    <dialog id="pm-item-dialog" class="sheet" aria-labelledby="pm-item-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="dialog-header">
         <div>
-          <h2 id="pm-item-title" class="text-heading-md">${esc(item.name)}</h2>
-          <p class="sheet-price num">${esc(rupiah(item.price))}</p>
+          <h2 id="pm-item-title" class="dialog-title">${esc(item.name)}</h2>
+          <div class="sheet-meta-row">
+            <p class="sheet-price num">${esc(rupiah(item.price))}</p>
+            <span class="text-muted">~${item.prepMinutes} menit</span>
+            ${!item.available ? `<span class="chip chip-danger">Habis</span>` : ""}
+          </div>
         </div>
         <button type="button" class="btn btn-ghost btn-icon" data-close-dialog aria-label="Tutup">${iconSvg("x")}</button>
       </div>
-      <p class="text-muted">${esc(item.description)}</p>
-      <form id="pm-item-form" class="sheet-body stack stack-md" data-item-id="${esc(item.id)}">
-        ${groups.map((g) => {
-          const isMulti = g.maxSelect > 1;
-          const reqLabel = g.minSelect === g.maxSelect ? `Pilih ${g.minSelect}` : `Pilih sampai ${g.maxSelect}`;
-          return `
-            <fieldset class="fieldset stack stack-sm" data-group-id="${esc(g.id)}" data-min="${g.minSelect}" data-max="${g.maxSelect}">
-              <legend>${esc(g.name)} <span class="opt-req">· ${esc(reqLabel)}</span></legend>
-              ${g.options.map((opt) => `
-                <label class="opt">
-                  <input type="${isMulti ? "checkbox" : "radio"}" name="grp_${esc(g.id)}" value="${esc(opt.id)}" data-delta="${opt.priceDelta}" ${opt.isDefault ? "checked" : ""}>
-                  <span class="opt-name">${esc(opt.name)}</span>
-                  ${opt.priceDelta > 0 ? `<span class="opt-price num">+${esc(rupiah(opt.priceDelta))}</span>` : ""}
-                </label>
-              `).join("")}
-            </fieldset>
-          `;
-        }).join("")}
-        <div class="field">
-          <label class="field-label" for="pm-item-note">Catatan item (opsional)</label>
-          <input class="input" id="pm-item-note" name="note" maxlength="120" placeholder="Contoh: tanpa bawang">
-        </div>
-        <div class="cluster u-between">
-          <div class="stepper">
-            <button type="button" class="btn btn-icon" data-sheet-dec aria-label="Kurangi jumlah">${iconSvg("minus", 16)}</button>
-            <span class="stepper-value num" id="pm-item-qty">1</span>
-            <button type="button" class="btn btn-icon" data-sheet-inc aria-label="Tambah jumlah">${iconSvg("plus", 16)}</button>
+      <form id="pm-item-form" class="sheet-form" data-item-id="${esc(item.id)}">
+        <div class="sheet-body stack stack-md">
+          ${item.photoUrl ? `<img class="sheet-photo" src="${esc(item.photoUrl)}" alt="${esc(item.name)}" width="720" height="540" decoding="async">` : ""}
+          <p class="text-muted">${esc(item.description)}</p>
+          ${groups.map((g) => {
+            const isMulti = g.maxSelect > 1;
+            const reqLabel = g.minSelect === g.maxSelect ? `Wajib pilih ${g.minSelect}` : `Opsional, maks ${g.maxSelect}`;
+            return `
+              <fieldset class="fieldset stack stack-sm" data-group-id="${esc(g.id)}" data-min="${g.minSelect}" data-max="${g.maxSelect}">
+                <legend>${esc(g.name)} <span class="opt-req">· ${esc(reqLabel)}</span></legend>
+                ${g.options.map((opt) => `
+                  <label class="opt">
+                    <input type="${isMulti ? "checkbox" : "radio"}" name="grp_${esc(g.id)}" value="${esc(opt.id)}" data-delta="${opt.priceDelta}" ${opt.isDefault ? "checked" : ""} ${!canOrder ? "disabled" : ""}>
+                    <span class="opt-name">${esc(opt.name)}</span>
+                    ${opt.priceDelta > 0 ? `<span class="opt-price num">+${esc(rupiah(opt.priceDelta))}</span>` : ""}
+                  </label>
+                `).join("")}
+              </fieldset>
+            `;
+          }).join("")}
+          <div class="field">
+            <label class="field-label" for="pm-item-note">Catatan item (opsional)</label>
+            <input class="input" id="pm-item-note" name="note" maxlength="120" placeholder="Contoh: tanpa bawang" ${!canOrder ? "disabled" : ""}>
           </div>
-          <button type="submit" class="btn btn-primary btn-lg" id="pm-item-submit">Tambahkan · ${esc(rupiah(item.price))}</button>
+          <p id="pm-item-error" class="field-error" role="alert" hidden></p>
         </div>
-        <p id="pm-item-error" class="field-error" role="alert" hidden></p>
+        <div class="sheet-footer">
+          <div class="cluster u-between u-gap">
+            <div class="stepper">
+              <button type="button" class="btn btn-icon" data-sheet-dec aria-label="Kurangi jumlah" ${!canOrder ? "disabled" : ""}>${iconSvg("minus", 16)}</button>
+              <span class="stepper-value num" id="pm-item-qty">1</span>
+              <button type="button" class="btn btn-icon" data-sheet-inc aria-label="Tambah jumlah" ${!canOrder ? "disabled" : ""}>${iconSvg("plus", 16)}</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg u-grow" id="pm-item-submit" ${!canOrder ? "disabled" : ""}>
+              ${!item.available ? "Menu Sedang Habis" : !state.outlet.acceptingOrders ? "Pesanan QR Dijeda" : `Tambahkan · ${esc(rupiah(item.price))}`}
+            </button>
+          </div>
+        </div>
       </form>
     </dialog>
   `;
@@ -419,19 +578,15 @@ export function renderOrderPage(state, order, appVersion) {
   const outlet = state.outlet;
   const now = Date.now();
   const remaining = Math.max(0, (order.expiresAt || now) - now);
-
-  const statusMeta = {
-    awaiting_payment: { label: "Menunggu Pembayaran QRIS", chip: "chip-warning" },
-    awaiting_cash: { label: "Menunggu Pembayaran Tunai di Kasir", chip: "chip-warning" },
-    queued: { label: "Lunas, Masuk Antrean Dapur", chip: "chip-info" },
-    preparing: { label: "Sedang Disiapkan Dapur", chip: "chip-info" },
-    ready: { label: "Siap Diambil di Konter", chip: "chip-success" },
-    picked_up: { label: "Pesanan Sudah Diambil", chip: "chip-success" },
-    cancelled: { label: "Pesanan Dibatalkan", chip: "chip-danger" },
-    voided: { label: "Transaksi Dibatalkan (Void)", chip: "chip-danger" },
-  }[order.status] || { label: order.status, chip: "" };
-
+  const statusMeta = statusMetaFor(order.status);
   const stepIndex = { queued: 0, preparing: 1, ready: 2, picked_up: 3 }[order.status] ?? -1;
+
+  const steps = [
+    { label: "Pembayaran Lunas & Masuk Antrean", at: order.paidAt },
+    { label: "Sedang Disiapkan Dapur", at: order.preparingAt },
+    { label: "Pesanan Siap Diambil", at: order.readyAt },
+    { label: "Pesanan Diambil", at: order.pickedUpAt },
+  ];
 
   return `
     ${demoSwitcherBar(`/pesanan/${order.publicToken}`, appVersion)}
@@ -440,7 +595,10 @@ export function renderOrderPage(state, order, appVersion) {
       <div class="hero-wrap">
         <span class="chip ${statusMeta.chip}">${esc(statusMeta.label)}</span>
         ${order.queueCode ? `
-          <h1 class="text-display num">${esc(order.queueCode)}</h1>
+          <div class="idb-hero ${order.status === "ready" ? "is-ready" : ""}">
+            <span class="idb-hero-caption">Nomor Antrean</span>
+            <h1 class="idb-hero-code num">${esc(order.queueCode)}</h1>
+          </div>
           <p class="hero-context">${esc(order.tableLabel)} · ${esc(outlet.name)}</p>
         ` : `
           <h1 class="text-heading-lg">${esc(statusMeta.label)}</h1>
@@ -452,7 +610,10 @@ export function renderOrderPage(state, order, appVersion) {
         <section class="bill-panel" aria-label="Pembayaran QRIS Simulasi">
           <p class="payee-name">${esc(outlet.qrisMerchantName)} [Contoh Simulasi]</p>
           ${qrSvg(`QRIS-SIM:${outlet.slug}:${order.billCode}:${order.total}`, { label: `QRIS simulasi untuk tagihan ${order.billCode}` })}
-          <p class="countdown num">Batas waktu: ${esc(mmss(remaining))}</p>
+          <p class="countdown num ${remaining < 180000 ? "is-warning" : ""}" data-countdown-until="${order.expiresAt}">
+            <span>Batas waktu:</span>
+            <span class="countdown-value" data-countdown-value>${esc(mmss(remaining))}</span>
+          </p>
           <p class="text-muted">Mode simulasi aktif. Tekan tombol di bawah untuk menyimulasikan pembayaran QRIS berhasil dan mengirim tiket ke Dapur.</p>
           <div class="stack stack-sm u-full">
             <button type="button" class="btn btn-primary btn-lg btn-block" data-qris-settle="${esc(order.publicToken)}">${iconSvg("check")} Simulasikan QRIS Lunas</button>
@@ -465,9 +626,12 @@ export function renderOrderPage(state, order, appVersion) {
       ${order.status === "awaiting_cash" ? `
         <section class="bill-panel" aria-label="Kode Tagihan Tunai">
           <p class="text-muted">Tunjukkan kode atau QR ini ke kasir untuk membayar tunai:</p>
-          <p class="text-display num">${esc(order.billCode)}</p>
+          <p class="bill-code">${esc(order.billCode)}</p>
           ${qrSvg(order.billCode, { label: `Kode tagihan tunai ${order.billCode}` })}
-          <p class="countdown num">Berlaku: ${esc(mmss(remaining))}</p>
+          <p class="countdown num ${remaining < 180000 ? "is-warning" : ""}" data-countdown-until="${order.expiresAt}">
+            <span>Berlaku:</span>
+            <span class="countdown-value" data-countdown-value>${esc(mmss(remaining))}</span>
+          </p>
           <div class="stack stack-sm u-full">
             <button type="button" class="btn btn-primary btn-block" data-quick-login="KASIR" data-pin="222222" data-next="/staff/kasir?bill=${esc(order.billCode)}">Buka di Layar Kasir untuk Bayar Simulasi</button>
             <button type="button" class="btn btn-block" data-switch-pay="qris" data-token="${esc(order.publicToken)}">Ganti ke QRIS</button>
@@ -480,22 +644,21 @@ export function renderOrderPage(state, order, appVersion) {
       ` : ""}
 
       ${stepIndex >= 0 ? `
-        <section class="payee stack stack-sm" aria-label="Tahap pesanan">
+        <section class="payee stack stack-md" aria-label="Tahap pesanan">
           <h2 class="text-heading-md">Status Pesanan</h2>
-          <ol class="list-plain stack stack-sm">
-            ${[
-              { label: "Pembayaran Lunas & Masuk Antrean", done: stepIndex >= 0, at: order.paidAt },
-              { label: "Sedang Disiapkan Dapur", done: stepIndex >= 1, at: order.preparingAt },
-              { label: "Pesanan Siap Diambil", done: stepIndex >= 2, at: order.readyAt },
-              { label: "Pesanan Diambil", done: stepIndex >= 3, at: order.pickedUpAt },
-            ].map((s) => `
-              <li class="cluster u-between">
-                <span>${s.done ? iconSvg("check", 16) : iconSvg("clock", 16)} <strong>${esc(s.label)}</strong></span>
-                <span class="text-muted num">${s.at ? esc(hhmm(s.at, outlet.utcOffsetMinutes)) : "-"}</span>
-              </li>
-            `).join("")}
+          <ol class="steps">
+            ${steps.map((s, idx) => {
+              const cls = idx < stepIndex ? "is-done" : idx === stepIndex ? "is-current" : "is-upcoming";
+              return `
+                <li class="step ${cls}" ${idx === stepIndex ? 'aria-current="step"' : ""}>
+                  <span class="step-marker" aria-hidden="true">${idx <= stepIndex ? iconSvg("check", 16) : iconSvg("clock", 16)}</span>
+                  <span class="step-label">${esc(s.label)}</span>
+                  <time class="step-time num">${s.at ? esc(hhmm(s.at, outlet.utcOffsetMinutes)) : "-"}</time>
+                </li>
+              `;
+            }).join("")}
           </ol>
-          <div class="cluster u-gap u-mt-sm">
+          <div class="cluster u-gap">
             <a class="btn btn-primary" href="/r/${esc(order.publicToken)}" data-nav>${iconSvg("printer")} Lihat Struk Digital</a>
             <a class="btn" href="/tv/${esc(outlet.slug)}" data-nav>${iconSvg("tv")} Lihat di Monitor TV</a>
           </div>
@@ -532,8 +695,9 @@ export function renderOrderPage(state, order, appVersion) {
       </details>
 
       <div class="exit-actions cluster u-gap">
-        <a class="btn" href="${order.tableNumber ? `/q/demo-meja-${order.tableNumber}` : `/o/${esc(outlet.slug)}`}" data-nav>Pesan Lagi</a>
-        <a class="btn btn-ghost" href="/riwayat" data-nav>Riwayat Pesanan</a>
+        <button type="button" class="btn btn-primary" data-reorder-token="${esc(order.publicToken)}">${iconSvg("repeat", 18)} Pesan Lagi</button>
+        <a class="btn" href="${order.tableNumber ? `/q/demo-meja-${order.tableNumber}` : `/o/${esc(outlet.slug)}`}" data-nav>Buka Menu</a>
+        <a class="btn btn-ghost" href="/riwayat" data-nav>Riwayat</a>
       </div>
     </main>
     <footer class="cs-footer">
@@ -545,6 +709,7 @@ export function renderOrderPage(state, order, appVersion) {
 
 export function renderReceiptPage(state, order, appVersion) {
   const outlet = state.outlet;
+  const statusMeta = statusMetaFor(order.status);
   return `
     ${demoSwitcherBar(`/r/${order.publicToken}`, appVersion)}
     ${customerHeader(state, order.tableLabel)}
@@ -560,7 +725,7 @@ export function renderReceiptPage(state, order, appVersion) {
           <div class="cluster u-between"><dt>Kode Tagihan</dt><dd class="num">${esc(order.billCode)}</dd></div>
           <div class="cluster u-between"><dt>Layanan</dt><dd>${esc(order.tableLabel)}</dd></div>
           <div class="cluster u-between"><dt>Waktu</dt><dd>${esc(longDate(order.paidAt || order.createdAt, outlet.utcOffsetMinutes))} ${esc(hhmm(order.paidAt || order.createdAt, outlet.utcOffsetMinutes))}</dd></div>
-          <div class="cluster u-between"><dt>Pembayaran</dt><dd>${esc(order.paymentMethod.toUpperCase())} (${esc(order.paymentStatus)})</dd></div>
+          <div class="cluster u-between"><dt>Pembayaran</dt><dd>${esc(order.paymentMethod.toUpperCase())} (${esc(statusMeta.label)})</dd></div>
         </dl>
         <table class="receipt-lines">
           <thead><tr><th>Menu</th><th class="num">Qty</th><th class="num">Subtotal</th></tr></thead>
@@ -604,20 +769,23 @@ export function renderHistoryPage(state, tokens, appVersion) {
       </div>
       ${myOrders.length === 0 ? `<p class="text-muted">Belum ada pesanan baru dari sesi Anda. Di bawah ini contoh pesanan aktif pada simulasi saat ini:</p>` : ""}
       <ul class="list-plain stack stack-sm">
-        ${sampleOrders.map((o) => `
-          <li>
-            <a class="history-entry" href="/pesanan/${esc(o.publicToken)}" data-nav>
-              <div class="cluster u-between">
-                <span class="history-code num">${esc(o.queueCode || o.billCode)}</span>
-                <span class="chip">${esc(o.status)}</span>
-              </div>
-              <div class="cluster u-between">
-                <span class="history-outlet">${esc(o.tableLabel)} · ${o.lines.length} item</span>
-                <strong class="num">${esc(rupiah(o.total))}</strong>
-              </div>
-            </a>
-          </li>
-        `).join("")}
+        ${sampleOrders.map((o) => {
+          const st = statusMetaFor(o.status);
+          return `
+            <li>
+              <a class="history-entry" href="/pesanan/${esc(o.publicToken)}" data-nav>
+                <div class="cluster u-between">
+                  <span class="history-code num">${esc(o.queueCode || o.billCode)}</span>
+                  <span class="chip ${st.chip}">${esc(st.label)}</span>
+                </div>
+                <div class="cluster u-between">
+                  <span class="history-outlet">${esc(o.tableLabel)} · ${o.lines.reduce((s, l) => s + l.qty, 0)} item</span>
+                  <strong class="num">${esc(rupiah(o.total))}</strong>
+                </div>
+              </a>
+            </li>
+          `;
+        }).join("")}
       </ul>
       <div class="exit-actions">
         <a class="btn btn-primary" href="/q/demo-meja-5" data-nav>Pesan dari Meja 5</a>

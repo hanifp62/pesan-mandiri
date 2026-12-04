@@ -14,13 +14,38 @@ function memoryStorage() {
 
 test("initial seed matches crates/pos-core/src/seed.rs catalog", () => {
   const seed = createInitialSeed(1700000000000);
-  assert.equal(seed.outlet.name, "Kantin Demo");
+  assert.equal(seed.outlet.name, "KantinKita (FT UNY Demo)");
   assert.equal(seed.categories.length, 3);
   assert.equal(seed.items.length, 12);
   assert.equal(seed.tables.length, 10);
   assert.equal(seed.staff.length, 3);
+  assert.equal(seed.pickupSlots.length, 5);
   const lumpia = seed.items.find((i) => i.name === "Lumpia Sayur");
   assert.ok(lumpia && lumpia.available === false, "Lumpia Sayur starts sold out like pos-core seed");
+});
+
+test("KantinKita SDG flows: Pre-Order slot, static QRIS confirmation, and SDG 12 leftover logging", () => {
+  const store = new DemoStore(memoryStorage());
+  const po = store.placeOrder({
+    serviceMode: "preorder",
+    pickupSlot: "12.00",
+    paymentMethod: "cash",
+    lines: [{ itemId: "item_kopi_susu", qty: 1, optionIds: ["opt_dingin"], note: "" }],
+  });
+  assert.equal(po.ok, true);
+  assert.equal(po.order.tableLabel, "Pre-Order 12.00");
+
+  const paidQris = store.confirmStaticQrisPayment(po.order.billCode, "Kasir Demo");
+  assert.equal(paidQris.ok, true);
+  assert.equal(paidQris.order.paymentMethod, "qris");
+  assert.equal(paidQris.order.status, "queued");
+
+  const lft = store.recordLeftover("item_mie_goreng", 3, "Sisa jam tutup", "Pemilik Demo");
+  assert.equal(lft.ok, true);
+  const rep = store.getDailyReport();
+  assert.ok(rep.paperSheetsSaved >= 4);
+  assert.ok(rep.leftoverTotalPortions >= 5);
+  assert.ok(rep.topItems.length > 0);
 });
 
 test("full E2E order lifecycle: customer cash -> cashier -> kitchen -> undo -> ready -> TV -> void -> CSV", () => {
@@ -106,4 +131,41 @@ test("Indonesian queue speech and bill code normalization", () => {
   const sp = buildTvSpeech("A-012", "recall");
   assert.equal(sp.spoken_code, "A dua belas");
   assert.ok(sp.recall.includes("A dua belas"));
+});
+
+test("all 12 seed items ship authentic photos, hydrate legacy localStorage, and reject unsafe photo URLs", () => {
+  const seed = createInitialSeed(1700000000000);
+  for (const item of seed.items) {
+    assert.ok(item.photoUrl && item.photoUrl.startsWith("/assets/demo/photos/") && item.photoUrl.endsWith(".jpg"), `missing photoUrl on ${item.name}`);
+  }
+
+  // Legacy cached state without photoUrl hydrates automatically on load
+  const storage = memoryStorage();
+  const legacy = createInitialSeed(1700000000000);
+  for (const it of legacy.items) delete it.photoUrl;
+  storage.setItem("pm_demo_state_v1", JSON.stringify(legacy));
+  const migratedStore = new DemoStore(storage);
+  assert.equal(migratedStore.getState().items.filter((i) => i.photoUrl?.endsWith(".jpg")).length, 12);
+
+  // Reject unsafe javascript: URL, allow data:image/jpeg and explicit null removal
+  const bad = migratedStore.saveMenuItem({ id: "item_mie_goreng", name: "Mie Goreng Pedas", price: 15000, photoUrl: "javascript:alert(1)" });
+  assert.equal(bad.ok, false);
+  const okData = migratedStore.saveMenuItem({ id: "item_mie_goreng", name: "Mie Goreng Pedas", price: 15000, photoUrl: "data:image/jpeg;base64,/9j/4AAQSkZJRg==" });
+  assert.equal(okData.ok, true);
+  assert.ok(okData.item.photoUrl.startsWith("data:image/jpeg;base64,"));
+  const removed = migratedStore.saveMenuItem({ id: "item_mie_goreng", name: "Mie Goreng Pedas", price: 15000, photoUrl: null });
+  assert.equal(removed.ok, true);
+  assert.equal(removed.item.photoUrl, null);
+});
+
+test("staff PIN change enforces 6-digit validation and authenticates with updated PIN", () => {
+  const store = new DemoStore(memoryStorage());
+  const badOld = store.changeStaffPin("stf_cashier", "999999", "654321");
+  assert.equal(badOld.ok, false);
+  const badLen = store.changeStaffPin("stf_cashier", "222222", "123");
+  assert.equal(badLen.ok, false);
+  const ok = store.changeStaffPin("stf_cashier", "222222", "654321");
+  assert.equal(ok.ok, true);
+  assert.equal(store.loginStaff("KASIR", "222222").ok, false);
+  assert.equal(store.loginStaff("KASIR", "654321").ok, true);
 });

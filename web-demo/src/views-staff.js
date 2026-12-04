@@ -3,7 +3,7 @@
 import { hhmm, mmss, rupiah } from "../ui/js/format.js";
 import { iconSvg } from "./icons.js";
 import { qrSvg } from "./qr.js";
-import { demoSwitcherBar, esc, monogramText } from "./views-customer.js";
+import { demoSwitcherBar, esc, monogramText, statusMetaFor } from "./views-customer.js";
 
 const ROLE_LABELS = {
   owner: "Pemilik",
@@ -93,7 +93,8 @@ export function renderStaffShell(state, staff, areaKey, bodyHtml, { theme, appVe
   return `
     ${demoSwitcherBar(currentArea.href, appVersion)}
     <div class="demo-banner no-print" role="note">
-      ${esc(outlet.name)} [Contoh Simulasi]: seluruh transaksi pada situs ini adalah simulasi.
+      <span class="demo-label">Simulasi</span>
+      <span>${esc(outlet.name)} [Contoh Simulasi]: seluruh transaksi pada situs ini adalah simulasi.</span>
     </div>
     <div class="ss-layout ${areas.length ? "has-nav has-sidebar" : ""} ${isAdmin ? "adm" : ""}">
       ${areas.length ? `
@@ -148,15 +149,19 @@ export function renderStaffShell(state, staff, areaKey, bodyHtml, { theme, appVe
   `;
 }
 
-export function renderKasirBody(state, staff, { tab, selectedBillCode, billQuery, cashInput, counterCart, counterPayment, lastPaidOrder, errorMessage = "" }) {
+export function renderKasirBody(state, staff, { tab, selectedBillCode, billQuery, cashInput, counterCart, counterPayment, kasirSearch = "", lastPaidOrder, errorMessage = "" }) {
   const pendingBills = state.orders
     .filter((o) => o.status === "awaiting_cash")
     .sort((a, b) => a.createdAt - b.createdAt);
   const selectedBill = pendingBills.find((o) => o.billCode === selectedBillCode) || pendingBills[0] || null;
-  const parsedCash = Math.trunc(Number(cashInput) || 0);
+  const effectiveCash = cashInput !== "" ? cashInput : selectedBill ? String(selectedBill.total) : "";
+  const parsedCash = Math.trunc(Number(effectiveCash) || 0);
   const change = selectedBill ? parsedCash - selectedBill.total : 0;
+  const changeKind = change < 0 ? "short" : change === 0 ? "exact" : "enough";
 
   const activeItems = state.items.filter((i) => !i.archived && i.available);
+  const normSearch = String(kasirSearch || "").trim().toLowerCase();
+  const visibleCounterItems = activeItems.filter((i) => !normSearch || `${i.name} ${i.description}`.toLowerCase().includes(normSearch));
   const counterTotal = counterCart.reduce((s, l) => s + l.lineTotal, 0);
   const counterQty = counterCart.reduce((s, l) => s + l.qty, 0);
 
@@ -254,7 +259,7 @@ export function renderKasirBody(state, staff, { tab, selectedBillCode, billQuery
               <form id="kasir-pay-form" class="stack stack-md" data-bill-code="${esc(selectedBill.billCode)}">
                 <div class="field">
                   <label class="field-label" for="ks-cash-input">Uang Diterima (Rp)</label>
-                  <input class="input num" id="ks-cash-input" name="cash" type="number" min="${selectedBill.total}" step="500" value="${esc(cashInput || selectedBill.total)}" required>
+                  <input class="input num" id="ks-cash-input" name="cash" type="number" min="${selectedBill.total}" step="500" value="${esc(effectiveCash)}" required>
                 </div>
                 <div class="demo-tender-row" aria-label="Nominal uang cepat">
                   <button type="button" class="btn" data-set-cash="${selectedBill.total}">Uang Pas (${esc(rupiah(selectedBill.total))})</button>
@@ -262,13 +267,18 @@ export function renderKasirBody(state, staff, { tab, selectedBillCode, billQuery
                   <button type="button" class="btn" data-set-cash="50000">Rp50.000</button>
                   <button type="button" class="btn" data-set-cash="100000">Rp100.000</button>
                 </div>
-                <div class="cluster u-between">
-                  <span>Kembalian</span>
-                  <strong class="num text-heading-lg">${change >= 0 ? esc(rupiah(change)) : "Kurang"}</strong>
+                <div class="ks-change" id="ks-change-box" data-kind="${changeKind}" aria-live="polite">
+                  <span class="ks-change-note" id="ks-change-note">${change < 0 ? "Uang diterima belum cukup" : change === 0 ? "Uang pas, tidak ada kembalian" : "Kembalian untuk pembeli"}</span>
+                  <strong class="ks-change-title num" id="ks-change-display">${change >= 0 ? esc(rupiah(change)) : `Kurang ${esc(rupiah(Math.abs(change)))}`}</strong>
                 </div>
-                <button type="submit" class="btn btn-primary btn-lg btn-block" ${change < 0 ? "disabled" : ""}>
-                  ${iconSvg("check")} Terima Tunai &amp; Terbitkan Antrean
-                </button>
+                <div class="stack stack-sm">
+                  <button type="submit" class="btn btn-primary btn-lg btn-block" ${change < 0 ? "disabled" : ""}>
+                    ${iconSvg("check")} Lunas Tunai &amp; Terbitkan Antrean
+                  </button>
+                  <button type="button" class="btn btn-lg btn-block" data-confirm-static-qris="${esc(selectedBill.billCode)}">
+                    ${iconSvg("qr")} Lunas QRIS Statis Kantin (MDR 0%)
+                  </button>
+                </div>
               </form>
             ` : `
               <p class="text-heading-md">Pilih tagihan di sebelah kiri</p>
@@ -279,14 +289,42 @@ export function renderKasirBody(state, staff, { tab, selectedBillCode, billQuery
       ` : `
         <div class="demo-kasir-grid">
           <section class="stack stack-md" aria-label="Katalog cepat pesanan bungkus">
-            <h2 class="text-heading-md">Pilih Menu Bungkus (Take Away)</h2>
+            <div class="cluster u-between">
+              <h2 class="text-heading-md">Pilih Menu Bungkus (Take Away)</h2>
+              <span class="text-muted">${activeItems.length} menu tersedia</span>
+            </div>
+            <div class="demo-search-bar" role="search" aria-label="Cari menu bungkus">
+              <div class="demo-search-field">
+                <span class="demo-search-icon" aria-hidden="true">${iconSvg("search", 18)}</span>
+                <label class="sr-only" for="ks-menu-search">Cari menu bungkus</label>
+                <input class="input demo-search-input" id="ks-menu-search" type="search" value="${esc(kasirSearch)}" placeholder="Cari menu cepat..." autocomplete="off">
+              </div>
+              <button type="button" class="btn btn-ghost" data-clear-search="kasir" ${normSearch ? "" : "hidden"}>Hapus</button>
+            </div>
             <div class="demo-tile-grid">
-              ${activeItems.map((item) => `
-                <button type="button" class="item-tile" data-counter-add="${esc(item.id)}">
-                  <span class="item-tile-name">${esc(item.name)}</span>
-                  <span class="item-tile-price num">${esc(rupiah(item.price))}</span>
-                </button>
-              `).join("")}
+              ${activeItems.map((item) => {
+                const isMatch = !normSearch || `${item.name} ${item.description}`.toLowerCase().includes(normSearch);
+                const qtyInCart = counterCart.filter((l) => l.itemId === item.id).reduce((s, l) => s + l.qty, 0);
+                return `
+                  <button type="button" class="item-tile demo-tile-photo" data-counter-add="${esc(item.id)}" data-ks-tile data-search-text="${esc(`${item.name} ${item.description}`.toLowerCase())}" ${isMatch ? "" : "hidden"}>
+                    ${item.photoUrl
+                      ? `<img class="demo-tile-thumb" src="${esc(item.photoUrl)}" alt="" width="52" height="52" decoding="async">`
+                      : `<span class="monogram demo-tile-thumb-mono" aria-hidden="true">${esc(monogramText(item.name))}</span>`}
+                    <span class="demo-tile-text">
+                      <span class="demo-tile-top">
+                        <span class="item-tile-name">${esc(item.name)}</span>
+                        ${qtyInCart > 0 ? `<span class="chip chip-info">${qtyInCart}</span>` : ""}
+                      </span>
+                      <span class="item-tile-price num">${esc(rupiah(item.price))}</span>
+                    </span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            <div id="ks-search-empty" class="adm-card" ${visibleCounterItems.length === 0 ? "" : "hidden"}>
+              <p class="text-heading-md">Menu tidak ditemukan</p>
+              <p class="text-muted">Tidak ada menu tersedia yang cocok dengan pencarian Anda.</p>
+              <div><button type="button" class="btn" data-clear-search="kasir">Tampilkan Semua</button></div>
             </div>
           </section>
 
@@ -297,14 +335,21 @@ export function renderKasirBody(state, staff, { tab, selectedBillCode, billQuery
             ` : `
               <ul class="list-plain stack stack-sm">
                 ${counterCart.map((l, idx) => `
-                  <li class="cluster u-between">
-                    <div>
-                      <strong>${l.qty}x ${esc(l.name)}</strong>
-                      ${l.options.length ? `<div class="text-muted">${esc(l.options.map((o) => o.name).join(", "))}</div>` : ""}
-                    </div>
-                    <div class="cluster u-gap-xs">
+                  <li class="ks-cart-line">
+                    <div class="ks-line-top">
+                      <div>
+                        <strong>${esc(l.name)}</strong>
+                        ${l.options.length ? `<div class="text-muted">${esc(l.options.map((o) => o.name).join(", "))}</div>` : ""}
+                      </div>
                       <span class="num">${esc(rupiah(l.lineTotal))}</span>
-                      <button type="button" class="btn btn-danger-ghost btn-icon" data-counter-rm="${idx}" aria-label="Hapus ${esc(l.name)}">${iconSvg("x", 16)}</button>
+                    </div>
+                    <div class="cluster u-between">
+                      <div class="stepper">
+                        <button type="button" class="btn btn-icon" data-counter-dec="${idx}" aria-label="Kurangi ${esc(l.name)}">${iconSvg("minus", 16)}</button>
+                        <span class="stepper-value num">${l.qty}</span>
+                        <button type="button" class="btn btn-icon" data-counter-inc="${idx}" aria-label="Tambah ${esc(l.name)}">${iconSvg("plus", 16)}</button>
+                      </div>
+                      <button type="button" class="btn btn-danger-ghost btn-icon" data-counter-rm="${idx}" aria-label="Hapus ${esc(l.name)}">${iconSvg("trash", 16)}</button>
                     </div>
                   </li>
                 `).join("")}
@@ -317,8 +362,8 @@ export function renderKasirBody(state, staff, { tab, selectedBillCode, billQuery
               </div>
               <form id="kasir-counter-form" class="stack stack-md">
                 <div class="demo-tender-row">
-                  <label class="radio-card"><input type="radio" name="counterPay" value="cash" ${counterPayment === "cash" ? "checked" : ""}> <span>Tunai</span></label>
-                  <label class="radio-card"><input type="radio" name="counterPay" value="qris" ${counterPayment === "qris" ? "checked" : ""}> <span>QRIS</span></label>
+                  <label class="radio-card"><input class="radio-card-input" type="radio" name="counterPay" value="cash" ${counterPayment === "cash" ? "checked" : ""}> <span>${iconSvg("cash")}</span> <span class="radio-card-title">Tunai</span></label>
+                  <label class="radio-card"><input class="radio-card-input" type="radio" name="counterPay" value="qris" ${counterPayment === "qris" ? "checked" : ""}> <span>${iconSvg("qr")}</span> <span class="radio-card-title">QRIS</span></label>
                 </div>
                 <button type="submit" class="btn btn-primary btn-lg btn-block">${iconSvg("check")} Buat &amp; Kirim ke Dapur · ${esc(rupiah(counterTotal))}</button>
               </form>
@@ -338,7 +383,8 @@ export function renderAntreanBody(state, { stockDrawerOpen, soundEnabled }) {
   const activeItems = state.items.filter((i) => !i.archived);
 
   const ticketHtml = (o) => {
-    const elapsedMs = Math.max(0, now - (o.paidAt || o.createdAt));
+    const startMs = o.paidAt || o.createdAt;
+    const elapsedMs = Math.max(0, now - startMs);
     const slaClass = elapsedMs > 15 * 60 * 1000 ? "sla-crit" : elapsedMs > 10 * 60 * 1000 ? "sla-warn" : "";
     const canUndo = o.status === "ready" && o.undoUntil && now < o.undoUntil;
     const undoSec = canUndo ? Math.ceil((o.undoUntil - now) / 1000) : 0;
@@ -349,7 +395,7 @@ export function renderAntreanBody(state, { stockDrawerOpen, soundEnabled }) {
           <div class="cluster u-between u-full">
             <strong class="text-heading-lg num">${esc(o.queueCode)}</strong>
             <span class="chip">${esc(o.tableLabel)}</span>
-            <span class="text-muted num">${esc(mmss(elapsedMs))}</span>
+            <span class="text-muted num" data-elapsed-from="${startMs}">${esc(mmss(elapsedMs))}</span>
           </div>
         </header>
         <div class="ticket-body stack stack-xs">
@@ -366,8 +412,8 @@ export function renderAntreanBody(state, { stockDrawerOpen, soundEnabled }) {
         </div>
         <footer class="ticket-foot stack stack-xs">
           ${canUndo ? `
-            <div class="demo-undo-bar">
-              <span>Baru ditandai siap (${undoSec} dtk)</span>
+            <div class="demo-undo-bar" data-undo-until="${o.undoUntil}">
+              <span data-undo-text>Baru ditandai siap (${undoSec} dtk)</span>
               <button type="button" class="btn" data-kitchen-undo="${esc(o.id)}">${iconSvg("undo", 16)} Urungkan</button>
             </div>
           ` : ""}
@@ -406,9 +452,14 @@ export function renderAntreanBody(state, { stockDrawerOpen, soundEnabled }) {
           </div>
           <div class="demo-tile-grid">
             ${activeItems.map((i) => `
-              <button type="button" class="item-tile" data-toggle-avail="${esc(i.id)}">
-                <span class="item-tile-name">${esc(i.name)}</span>
-                <span class="chip ${i.available ? "chip-success" : "chip-danger"}">${i.available ? "Tersedia" : "Habis"}</span>
+              <button type="button" class="item-tile demo-tile-photo" data-toggle-avail="${esc(i.id)}">
+                ${i.photoUrl
+                  ? `<img class="demo-tile-thumb" src="${esc(i.photoUrl)}" alt="" width="52" height="52" decoding="async">`
+                  : `<span class="monogram demo-tile-thumb-mono" aria-hidden="true">${esc(monogramText(i.name))}</span>`}
+                <span class="demo-tile-text">
+                  <span class="item-tile-name">${esc(i.name)}</span>
+                  <span class="chip ${i.available ? "chip-success" : "chip-danger"}">${i.available ? "Tersedia" : "Habis"}</span>
+                </span>
               </button>
             `).join("")}
           </div>
@@ -444,14 +495,16 @@ export function renderAntreanBody(state, { stockDrawerOpen, soundEnabled }) {
   `;
 }
 
-export function renderAdminMenuBody(state, { selectedCategoryId, showArchived }) {
+export function renderAdminMenuBody(state, { selectedCategoryId, showArchived, admSearch = "" }) {
   const allItems = state.items.filter((i) => (showArchived ? true : !i.archived));
-  const filtered = selectedCategoryId ? allItems.filter((i) => i.categoryId === selectedCategoryId) : allItems;
+  const inCat = selectedCategoryId ? allItems.filter((i) => i.categoryId === selectedCategoryId) : allItems;
+  const normSearch = String(admSearch || "").trim().toLowerCase();
+  const visibleRows = inCat.filter((i) => !normSearch || `${i.name} ${i.description}`.toLowerCase().includes(normSearch));
 
   return `
     <div class="adm-page">
       <div class="adm-toolbar">
-        <p class="adm-lede">Kelola katalog menu, harga, dan ketersediaan harian. Perubahan langsung berlaku pada Web Pelanggan dan Kasir.</p>
+        <p class="adm-lede">Kelola katalog menu, foto, harga, dan ketersediaan harian. Perubahan langsung berlaku pada Web Pelanggan dan Kasir.</p>
         <div class="cluster adm-actions">
           <button type="button" class="btn" data-toggle-archived>${showArchived ? "Sembunyikan Arsip" : "Tampilkan Arsip"}</button>
           <button type="button" class="btn btn-primary" data-open-menu-form="new">${iconSvg("plus", 18)} Tambah Menu</button>
@@ -483,34 +536,59 @@ export function renderAdminMenuBody(state, { selectedCategoryId, showArchived })
         </aside>
 
         <section class="adm-card" aria-label="Daftar item menu">
-          <h2 class="adm-card-title">Daftar Menu (${filtered.length})</h2>
+          <div class="cluster u-between">
+            <h2 class="adm-card-title">Daftar Menu (<span id="adm-menu-count">${visibleRows.length}</span>)</h2>
+          </div>
+
+          <div class="demo-search-bar" role="search" aria-label="Cari menu admin">
+            <div class="demo-search-field">
+              <span class="demo-search-icon" aria-hidden="true">${iconSvg("search", 18)}</span>
+              <label class="sr-only" for="adm-menu-search">Cari nama menu</label>
+              <input class="input demo-search-input" id="adm-menu-search" type="search" value="${esc(admSearch)}" placeholder="Cari nama atau deskripsi menu..." autocomplete="off">
+            </div>
+            <button type="button" class="btn btn-ghost" data-clear-search="admin" ${normSearch ? "" : "hidden"}>Hapus</button>
+          </div>
+
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr><th>Menu</th><th class="num">Harga</th><th>Status</th><th>Aksi</th></tr>
               </thead>
               <tbody>
-                ${filtered.map((item) => `
-                  <tr>
-                    <td>
-                      <div class="adm-strong">${esc(item.name)}</div>
-                      <div class="text-muted">${esc(item.description)}</div>
-                    </td>
-                    <td class="num">${esc(rupiah(item.price))}</td>
-                    <td>
-                      ${item.archived ? `<span class="chip">Diarsipkan</span>` : `<span class="chip ${item.available ? "chip-success" : "chip-danger"}">${item.available ? "Tersedia" : "Habis"}</span>`}
-                    </td>
-                    <td>
-                      <div class="cluster u-gap">
-                        ${!item.archived ? `<button type="button" class="btn" data-toggle-avail="${esc(item.id)}">${item.available ? "Tandai Habis" : "Tersedia"}</button>` : ""}
-                        <button type="button" class="btn" data-open-menu-form="${esc(item.id)}">Ubah</button>
-                        <button type="button" class="btn btn-ghost" data-archive-item="${esc(item.id)}">${item.archived ? "Pulihkan" : "Arsipkan"}</button>
-                      </div>
-                    </td>
-                  </tr>
-                `).join("")}
+                ${inCat.map((item) => {
+                  const isMatch = !normSearch || `${item.name} ${item.description}`.toLowerCase().includes(normSearch);
+                  return `
+                    <tr data-adm-row data-search-text="${esc(`${item.name} ${item.description}`.toLowerCase())}" ${isMatch ? "" : "hidden"}>
+                      <td>
+                        <div class="adm-menu-cell">
+                          ${item.photoUrl
+                            ? `<img class="adm-thumb" src="${esc(item.photoUrl)}" alt="" width="44" height="44" loading="lazy" decoding="async">`
+                            : `<span class="monogram adm-thumb-fallback" aria-hidden="true">${esc(monogramText(item.name))}</span>`}
+                          <div>
+                            <div class="adm-strong">${esc(item.name)}</div>
+                            <div class="text-muted">${esc(item.description)} · ~${item.prepMinutes} mnt</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="num">${esc(rupiah(item.price))}</td>
+                      <td>
+                        ${item.archived ? `<span class="chip">Diarsipkan</span>` : `<span class="chip ${item.available ? "chip-success" : "chip-danger"}">${item.available ? "Tersedia" : "Habis"}</span>`}
+                      </td>
+                      <td>
+                        <div class="cluster u-gap">
+                          ${!item.archived ? `<button type="button" class="btn" data-toggle-avail="${esc(item.id)}">${item.available ? "Tandai Habis" : "Tersedia"}</button>` : ""}
+                          <button type="button" class="btn" data-open-menu-form="${esc(item.id)}">Ubah</button>
+                          <button type="button" class="btn btn-ghost" data-archive-item="${esc(item.id)}">${item.archived ? "Pulihkan" : "Arsipkan"}</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
               </tbody>
             </table>
+          </div>
+          <div id="adm-search-empty" class="adm-empty-note" ${visibleRows.length === 0 ? "" : "hidden"}>
+            Tidak ada menu yang cocok dengan filter pencarian ini.
           </div>
         </section>
       </div>
@@ -519,6 +597,8 @@ export function renderAdminMenuBody(state, { selectedCategoryId, showArchived })
 }
 
 export function renderMenuFormDialog(state, editItem = null) {
+  const photoUrl = editItem?.photoUrl || "";
+  const previewName = editItem?.name || "Menu Baru";
   return `
     <dialog id="pm-menu-dialog" class="demo-dialog" aria-labelledby="pm-menu-dlg-title">
       <div class="demo-dialog-head">
@@ -526,6 +606,23 @@ export function renderMenuFormDialog(state, editItem = null) {
         <button type="button" class="btn btn-ghost btn-icon" data-close-dialog aria-label="Tutup">${iconSvg("x")}</button>
       </div>
       <form id="pm-menu-form" class="stack stack-md" data-edit-id="${esc(editItem ? editItem.id : "")}">
+        <div class="adm-photo">
+          <div class="adm-photo-preview" id="m-photo-preview" data-fallback="${esc(monogramText(previewName))}">
+            ${photoUrl
+              ? `<img src="${esc(photoUrl)}" alt="${esc(previewName)}" width="96" height="96">`
+              : `<span class="monogram">${esc(monogramText(previewName))}</span>`}
+          </div>
+          <div class="stack stack-xs">
+            <span class="field-label">Foto Menu (4:3, otomatis dikompresi)</span>
+            <div class="cluster u-gap">
+              <label class="btn" for="m-photo-file">${iconSvg("camera", 18)} Pilih Foto</label>
+              <input id="m-photo-file" class="sr-only" type="file" accept="image/jpeg,image/png,image/webp">
+              <button type="button" class="btn btn-ghost" id="m-photo-clear" data-clear-menu-photo ${photoUrl ? "" : "hidden"}>Hapus Foto</button>
+            </div>
+            <input type="hidden" id="m-photo-url" name="photoUrl" value="${esc(photoUrl)}">
+          </div>
+        </div>
+
         <div class="field">
           <label class="field-label" for="m-name">Nama Menu</label>
           <input class="input" id="m-name" name="name" required value="${esc(editItem ? editItem.name : "")}" placeholder="Contoh: Bakso Urat">
@@ -542,9 +639,15 @@ export function renderMenuFormDialog(state, editItem = null) {
             <input class="input num" id="m-price" name="price" type="number" min="500" step="500" required value="${esc(editItem ? editItem.price : 15000)}">
           </div>
         </div>
-        <div class="field">
-          <label class="field-label" for="m-desc">Deskripsi singkat</label>
-          <input class="input" id="m-desc" name="description" value="${esc(editItem ? editItem.description : "")}" placeholder="Contoh: Porsi hangat siap saji.">
+        <div class="adm-two">
+          <div class="field">
+            <label class="field-label" for="m-desc">Deskripsi singkat</label>
+            <input class="input" id="m-desc" name="description" value="${esc(editItem ? editItem.description : "")}" placeholder="Contoh: Porsi hangat siap saji.">
+          </div>
+          <div class="field">
+            <label class="field-label" for="m-prep">Estimasi masak (menit)</label>
+            <input class="input num" id="m-prep" name="prepMinutes" type="number" min="1" max="90" value="${esc(editItem ? editItem.prepMinutes : 5)}">
+          </div>
         </div>
         <p id="pm-menu-error" class="field-error" role="alert" hidden></p>
         <div class="adm-form-footer">
@@ -593,6 +696,9 @@ export function renderAdminTablesBody(state) {
 }
 
 export function renderAdminReportBody(state, report) {
+  const qrisPct = report.grossRevenue > 0 ? Math.round((report.qrisTotal / report.grossRevenue) * 100) : 0;
+  const cashPct = report.grossRevenue > 0 ? 100 - qrisPct : 0;
+
   return `
     <div class="adm-page">
       <div class="adm-toolbar">
@@ -602,28 +708,98 @@ export function renderAdminReportBody(state, report) {
         </div>
       </div>
 
-      <section class="demo-kpi-grid" aria-label="Ringkasan omzet harian">
+      <section class="demo-kpi-grid" aria-label="Ringkasan omzet dan dampak SDG">
         <article class="demo-kpi">
-          <span class="text-muted">Total Omzet Lunas</span>
+          <span class="text-muted">Total Omzet Lunas (SDG 8.3)</span>
           <strong class="demo-kpi-value">${esc(rupiah(report.grossRevenue))}</strong>
-          <span class="text-muted">${report.paidCount} transaksi lunas</span>
+          <span class="text-muted">${report.paidCount} transaksi (${report.preorderCount} pre-order)</span>
         </article>
         <article class="demo-kpi">
-          <span class="text-muted">Pembayaran QRIS</span>
-          <strong class="demo-kpi-value">${esc(rupiah(report.qrisTotal))}</strong>
-          <span class="text-muted">${report.qrisCount} transaksi</span>
+          <span class="text-muted">Kertas Dihemat (SDG 12.5)</span>
+          <strong class="demo-kpi-value">${report.paperSheetsSaved} lembar</strong>
+          <span class="text-muted">~${report.paperSheetsSaved * 2} gram kertas pesanan dicegah</span>
         </article>
         <article class="demo-kpi">
-          <span class="text-muted">Pembayaran Tunai</span>
-          <strong class="demo-kpi-value">${esc(rupiah(report.cashTotal))}</strong>
-          <span class="text-muted">${report.cashCount} transaksi</span>
+          <span class="text-muted">Rata-Rata Waktu Siap (SDG 8.2)</span>
+          <strong class="demo-kpi-value">${report.avgReadyMinutes} menit</strong>
+          <span class="text-muted">QRIS ${qrisPct}% · Tunai ${cashPct}%</span>
         </article>
         <article class="demo-kpi">
-          <span class="text-muted">Void / Batal Lunas</span>
-          <strong class="demo-kpi-value">${report.voidCount}</strong>
-          <span class="text-muted">${esc(rupiah(report.voidTotal))}</span>
+          <span class="text-muted">Sisa Porsi Tercatat (SDG 12.3)</span>
+          <strong class="demo-kpi-value">${report.leftoverTotalPortions} porsi</strong>
+          <span class="text-muted">Void: ${report.voidCount} (${esc(rupiah(report.voidTotal))})</span>
         </article>
       </section>
+
+      <div class="adm-two">
+        <section class="adm-card" aria-label="Proporsi metode pembayaran">
+          <h2 class="adm-card-title">Proporsi Pembayaran &amp; Menu Terlaris</h2>
+          <svg class="demo-mix-bar" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="Proporsi QRIS ${qrisPct} persen dan Tunai ${cashPct} persen">
+            <rect class="demo-bar-qris" x="0" y="0" width="${qrisPct}" height="10"></rect>
+            <rect class="demo-bar-cash" x="${qrisPct}" y="0" width="${cashPct}" height="10"></rect>
+          </svg>
+          <div class="demo-legend">
+            <span class="demo-legend-item"><span class="demo-legend-dot is-qris" aria-hidden="true"></span> <strong>QRIS:</strong> <span class="num">${qrisPct}% (${esc(rupiah(report.qrisTotal))})</span></span>
+            <span class="demo-legend-item"><span class="demo-legend-dot is-cash" aria-hidden="true"></span> <strong>Tunai:</strong> <span class="num">${cashPct}% (${esc(rupiah(report.cashTotal))})</span></span>
+          </div>
+          <h3 class="adm-subtitle u-mt-sm">Menu Terlaris Hari Ini</h3>
+          ${report.topItems.length === 0 ? `<p class="text-muted">Belum ada transaksi lunas hari ini.</p>` : `
+            <ul class="list-plain stack stack-xs">
+              ${report.topItems.map((it) => `
+                <li class="cluster u-between">
+                  <span><strong>${esc(it.name)}</strong> (${it.qty} porsi)</span>
+                  <span class="num">${esc(rupiah(it.revenue))}</span>
+                </li>
+              `).join("")}
+            </ul>
+          `}
+          <h3 class="adm-subtitle u-mt-sm">Setoran Tunai per Kasir</h3>
+          ${report.byCashier.length === 0 ? `<p class="text-muted">Belum ada transaksi tunai lunas hari ini.</p>` : `
+            <ul class="list-plain stack stack-xs">
+              ${report.byCashier.map((c) => `
+                <li class="cluster u-between">
+                  <span><strong>${esc(c.name)}</strong> (${c.count} transaksi)</span>
+                  <strong class="num">${esc(rupiah(c.total))}</strong>
+                </li>
+              `).join("")}
+            </ul>
+          `}
+        </section>
+
+        <section class="adm-card" aria-label="Pencatatan sisa porsi saat tutup">
+          <h2 class="adm-card-title">Catat Sisa Porsi Saat Tutup (SDG 12.3)</h2>
+          <p class="text-muted">Bantu penjual menentukan jumlah porsi masak besok berbasis data untuk menekan sisa makanan.</p>
+          <form id="pm-leftover-form" class="stack stack-sm">
+            <div class="adm-two">
+              <div class="field">
+                <label class="field-label" for="lft-item">Menu</label>
+                <select class="select" id="lft-item" name="itemId">
+                  ${state.items.filter((i) => !i.archived).map((i) => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="lft-qty">Sisa Porsi</label>
+                <input class="input num" id="lft-qty" name="qty" type="number" min="0" max="500" value="1" required>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="lft-note">Catatan (opsional)</label>
+              <input class="input" id="lft-note" name="note" maxlength="120" placeholder="Contoh: hujan saat jam istirahat">
+            </div>
+            <div><button type="submit" class="btn btn-primary">Simpan Catatan Sisa Porsi</button></div>
+          </form>
+          ${report.leftovers.length ? `
+            <ul class="list-plain stack stack-xs u-mt-sm">
+              ${report.leftovers.slice(0, 5).map((l) => `
+                <li class="cluster u-between">
+                  <span><strong>${esc(l.itemName)}</strong>${l.note ? ` · ${esc(l.note)}` : ""}</span>
+                  <span class="chip chip-warning">${l.qty} porsi</span>
+                </li>
+              `).join("")}
+            </ul>
+          ` : ""}
+        </section>
+      </div>
 
       <section class="adm-card" aria-label="Daftar transaksi hari ini">
         <h2 class="adm-card-title">Daftar Transaksi (${report.orders.length})</h2>
@@ -633,21 +809,24 @@ export function renderAdminReportBody(state, report) {
               <tr><th>Antrean</th><th>Layanan</th><th>Metode</th><th>Status</th><th class="num">Total</th><th>Aksi</th></tr>
             </thead>
             <tbody>
-              ${report.orders.map((o) => `
-                <tr>
-                  <td class="adm-code">${esc(o.queueCode || o.billCode)}</td>
-                  <td>${esc(o.tableLabel)}</td>
-                  <td>${esc(o.paymentMethod.toUpperCase())}</td>
-                  <td><span class="chip ${o.status === "voided" ? "chip-danger" : "chip-success"}">${esc(o.status)}</span></td>
-                  <td class="num">${esc(rupiah(o.total))}</td>
-                  <td>
-                    <div class="cluster u-gap">
-                      <a class="btn btn-ghost" href="/r/${esc(o.publicToken)}" data-nav>Struk</a>
-                      ${o.paymentStatus === "paid" ? `<button type="button" class="btn btn-danger-ghost" data-open-void="${esc(o.id)}">Void</button>` : `<span class="text-muted">${esc(o.voidReason || "")}</span>`}
-                    </div>
-                  </td>
-                </tr>
-              `).join("")}
+              ${report.orders.map((o) => {
+                const st = statusMetaFor(o.status);
+                return `
+                  <tr>
+                    <td class="adm-code">${esc(o.queueCode || o.billCode)}</td>
+                    <td>${esc(o.tableLabel)}</td>
+                    <td>${esc(o.paymentMethod.toUpperCase())}</td>
+                    <td><span class="chip ${st.chip}">${esc(st.label)}</span></td>
+                    <td class="num">${esc(rupiah(o.total))}</td>
+                    <td>
+                      <div class="cluster u-gap">
+                        <a class="btn btn-ghost" href="/r/${esc(o.publicToken)}" data-nav>Struk</a>
+                        ${o.paymentStatus === "paid" ? `<button type="button" class="btn btn-danger-ghost" data-open-void="${esc(o.id)}">Void</button>` : `<span class="text-muted">${esc(o.voidReason || "")}</span>`}
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join("")}
             </tbody>
           </table>
         </div>
@@ -683,7 +862,7 @@ export function renderVoidDialog(order) {
   `;
 }
 
-export function renderAdminSettingsBody(state) {
+export function renderAdminSettingsBody(state, staff) {
   const outlet = state.outlet;
   return `
     <div class="adm-page">
@@ -723,6 +902,23 @@ export function renderAdminSettingsBody(state) {
             <button type="button" class="btn btn-danger" data-action="reset-demo">${iconSvg("undo", 18)} Reset Data Simulasi ke Awal</button>
             <a class="btn" href="/tv/${esc(outlet.slug)}" data-nav>${iconSvg("tv", 18)} Buka Layar Monitor TV</a>
           </div>
+
+          <h3 class="adm-subtitle u-mt-md">Ganti PIN Akun Aktif (${esc(staff.code)})</h3>
+          <form id="pm-pin-form" class="stack stack-sm">
+            <div class="adm-two">
+              <div class="field">
+                <label class="field-label" for="pin-old">PIN Lama</label>
+                <input class="input num" id="pin-old" name="oldPin" type="password" inputmode="numeric" maxlength="6" required placeholder="6 digit">
+              </div>
+              <div class="field">
+                <label class="field-label" for="pin-new">PIN Baru (6 digit)</label>
+                <input class="input num" id="pin-new" name="newPin" type="password" inputmode="numeric" maxlength="6" required placeholder="6 digit angka">
+              </div>
+            </div>
+            <p id="pm-pin-error" class="field-error" role="alert" hidden></p>
+            <div><button type="submit" class="btn">${iconSvg("key", 16)} Simpan PIN Baru</button></div>
+          </form>
+
           <h3 class="adm-subtitle u-mt-md">Staf Terdaftar</h3>
           <ul class="list-plain stack stack-xs">
             ${state.staff.map((s) => `<li class="cluster u-between"><span><strong>${esc(s.name)}</strong> (${esc(s.code)})</span><span class="chip">${esc(ROLE_LABELS[s.role] || s.role)}</span></li>`).join("")}

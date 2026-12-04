@@ -131,18 +131,18 @@ export function createInitialSeed(now = Date.now()) {
   ];
 
   const items = [
-    { id: "item_mie_goreng", categoryId: "cat_makanan", name: "Mie Goreng Pedas", price: 15000, groupIds: ["grp_level", "grp_tambahan"], prepMinutes: 8, available: true, archived: false, description: "Mi goreng dengan sayuran dan pilihan level pedas." },
-    { id: "item_mie_kuah", categoryId: "cat_makanan", name: "Mie Kuah Ayam", price: 16000, groupIds: ["grp_level", "grp_tambahan"], prepMinutes: 8, available: true, archived: false, description: "Mi kuah kaldu ayam dengan sawi." },
-    { id: "item_nasi_goreng", categoryId: "cat_makanan", name: "Nasi Goreng Telur", price: 17000, groupIds: ["grp_level", "grp_tambahan"], prepMinutes: 10, available: true, archived: false, description: "Nasi goreng dengan telur orak-arik." },
-    { id: "item_ayam_geprek", categoryId: "cat_makanan", name: "Nasi Ayam Geprek", price: 18000, groupIds: ["grp_level"], prepMinutes: 10, available: true, archived: false, description: "Nasi dengan ayam goreng tepung yang digeprek." },
-    { id: "item_pangsit", categoryId: "cat_camilan", name: "Pangsit Goreng", price: 10000, groupIds: [], prepMinutes: 5, available: true, archived: false, description: "Pangsit isi ayam, lima buah." },
-    { id: "item_tahu_crispy", categoryId: "cat_camilan", name: "Tahu Crispy", price: 8000, groupIds: [], prepMinutes: 5, available: true, archived: false, description: "Tahu goreng tepung yang renyah." },
-    { id: "item_kentang", categoryId: "cat_camilan", name: "Kentang Goreng", price: 12000, groupIds: [], prepMinutes: 6, available: true, archived: false, description: "Kentang goreng dengan saus sambal." },
-    { id: "item_lumpia", categoryId: "cat_camilan", name: "Lumpia Sayur", price: 9000, groupIds: [], prepMinutes: 5, available: false, archived: false, description: "Lumpia isi sayuran." },
-    { id: "item_es_teh", categoryId: "cat_minuman", name: "Es Teh Manis", price: 5000, groupIds: ["grp_penyajian"], prepMinutes: 2, available: true, archived: false, description: "Teh manis segar." },
-    { id: "item_jeruk_peras", categoryId: "cat_minuman", name: "Jeruk Peras", price: 7000, groupIds: ["grp_penyajian"], prepMinutes: 3, available: true, archived: false, description: "Jeruk peras segar." },
-    { id: "item_kopi_susu", categoryId: "cat_minuman", name: "Kopi Susu", price: 12000, groupIds: ["grp_penyajian"], prepMinutes: 3, available: true, archived: false, description: "Kopi dengan susu." },
-    { id: "item_air_mineral", categoryId: "cat_minuman", name: "Air Mineral", price: 4000, groupIds: [], prepMinutes: 1, available: true, archived: false, description: "Air mineral botol." },
+    { id: "item_mie_goreng", categoryId: "cat_makanan", name: "Mie Goreng Pedas", price: 15000, groupIds: ["grp_level", "grp_tambahan"], prepMinutes: 8, available: true, archived: false, photoUrl: "/assets/demo/photos/mie-goreng-pedas.jpg", description: "Mi goreng dengan sayuran dan pilihan level pedas." },
+    { id: "item_mie_kuah", categoryId: "cat_makanan", name: "Mie Kuah Ayam", price: 16000, groupIds: ["grp_level", "grp_tambahan"], prepMinutes: 8, available: true, archived: false, photoUrl: "/assets/demo/photos/mie-kuah-ayam.jpg", description: "Mi kuah kaldu ayam dengan sawi." },
+    { id: "item_nasi_goreng", categoryId: "cat_makanan", name: "Nasi Goreng Telur", price: 17000, groupIds: ["grp_level", "grp_tambahan"], prepMinutes: 10, available: true, archived: false, photoUrl: "/assets/demo/photos/nasi-goreng-telur.jpg", description: "Nasi goreng dengan telur orak-arik." },
+    { id: "item_ayam_geprek", categoryId: "cat_makanan", name: "Nasi Ayam Geprek", price: 18000, groupIds: ["grp_level"], prepMinutes: 10, available: true, archived: false, photoUrl: "/assets/demo/photos/nasi-ayam-geprek.jpg", description: "Nasi dengan ayam goreng tepung yang digeprek." },
+    { id: "item_pangsit", categoryId: "cat_camilan", name: "Pangsit Goreng", price: 10000, groupIds: [], prepMinutes: 5, available: true, archived: false, photoUrl: "/assets/demo/photos/pangsit-goreng.jpg", description: "Pangsit isi ayam, lima buah." },
+    { id: "item_tahu_crispy", categoryId: "cat_camilan", name: "Tahu Crispy", price: 8000, groupIds: [], prepMinutes: 5, available: true, archived: false, photoUrl: "/assets/demo/photos/tahu-crispy.jpg", description: "Tahu goreng tepung yang renyah." },
+    { id: "item_kentang", categoryId: "cat_camilan", name: "Kentang Goreng", price: 12000, groupIds: [], prepMinutes: 6, available: true, archived: false, photoUrl: "/assets/demo/photos/kentang-goreng.jpg", description: "Kentang goreng dengan saus sambal." },
+    { id: "item_lumpia", categoryId: "cat_camilan", name: "Lumpia Sayur", price: 9000, groupIds: [], prepMinutes: 5, available: false, archived: false, photoUrl: "/assets/demo/photos/lumpia-sayur.jpg", description: "Lumpia isi sayuran." },
+    { id: "item_es_teh", categoryId: "cat_minuman", name: "Es Teh Manis", price: 5000, groupIds: ["grp_penyajian"], prepMinutes: 2, available: true, archived: false, photoUrl: "/assets/demo/photos/es-teh-manis.jpg", description: "Teh manis segar." },
+    { id: "item_jeruk_peras", categoryId: "cat_minuman", name: "Jeruk Peras", price: 7000, groupIds: ["grp_penyajian"], prepMinutes: 3, available: true, archived: false, photoUrl: "/assets/demo/photos/jeruk-peras.jpg", description: "Jeruk peras segar." },
+    { id: "item_kopi_susu", categoryId: "cat_minuman", name: "Kopi Susu", price: 12000, groupIds: ["grp_penyajian"], prepMinutes: 3, available: true, archived: false, photoUrl: "/assets/demo/photos/kopi-susu.jpg", description: "Kopi dengan susu." },
+    { id: "item_air_mineral", categoryId: "cat_minuman", name: "Air Mineral", price: 4000, groupIds: [], prepMinutes: 1, available: true, archived: false, photoUrl: "/assets/demo/photos/air-mineral.jpg", description: "Air mineral botol." },
   ];
 
   const tables = Array.from({ length: 10 }, (_, idx) => {
@@ -291,13 +291,25 @@ export function createInitialSeed(now = Date.now()) {
     },
   ];
 
+  const pickupSlots = [
+    { id: "slot_1130", time: "11.30", quota: 15 },
+    { id: "slot_1145", time: "11.45", quota: 15 },
+    { id: "slot_1200", time: "12.00", quota: 20 },
+    { id: "slot_1215", time: "12.15", quota: 15 },
+    { id: "slot_1230", time: "12.30", quota: 15 },
+  ];
+
+  const leftoverLogs = [
+    { id: "lft_seed_1", itemId: "item_nasi_goreng", itemName: "Nasi Goreng Telur", qty: 2, note: "Sisa porsi sebelum tutup", at: now - 35 * 60 * 1000, actor: "Pemilik Demo" },
+  ];
+
   return {
     version: 1,
     outlet: {
       slug: "demo",
-      name: "Kantin Demo",
-      qrisMerchantName: "KANTIN DEMO",
-      privacyContact: "Kasir Kantin Demo [Contoh Simulasi]",
+      name: "KantinKita (FT UNY Demo)",
+      qrisMerchantName: "KANTINKITA FT UNY",
+      privacyContact: "Pengelola KantinKita [Contoh Simulasi]",
       utcOffsetMinutes: 420,
       isDemo: true,
       acceptingOrders: true,
@@ -308,6 +320,8 @@ export function createInitialSeed(now = Date.now()) {
     items,
     tables,
     staff,
+    pickupSlots,
+    leftoverLogs,
     nextQueueNo: 4,
     orders,
     tvCall: {
@@ -368,6 +382,31 @@ export class DemoStore {
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && parsed.version === 1 && Array.isArray(parsed.items)) {
+            // Hydrate canonical demo photos onto cached states saved before photos shipped,
+            // while respecting explicit null (photo removed by Admin).
+            const fresh = createInitialSeed();
+            const defaults = new Map(fresh.items.map((it) => [it.id, it.photoUrl]));
+            let migrated = false;
+            for (const item of parsed.items) {
+              if (item.photoUrl === undefined && defaults.has(item.id)) {
+                item.photoUrl = defaults.get(item.id);
+                migrated = true;
+              }
+            }
+            if (!Array.isArray(parsed.pickupSlots)) {
+              parsed.pickupSlots = fresh.pickupSlots;
+              migrated = true;
+            }
+            if (!Array.isArray(parsed.leftoverLogs)) {
+              parsed.leftoverLogs = fresh.leftoverLogs;
+              migrated = true;
+            }
+            if (parsed.outlet && parsed.outlet.name === "Kantin Demo") {
+              parsed.outlet.name = fresh.outlet.name;
+              parsed.outlet.qrisMerchantName = fresh.outlet.qrisMerchantName;
+              migrated = true;
+            }
+            if (migrated) this._persist(parsed, null, false);
             return parsed;
           }
         }
@@ -514,7 +553,7 @@ export class DemoStore {
     this._emit({ kind: "history_cleared" });
   }
 
-  placeOrder({ serviceMode, tableToken = null, paymentMethod, lines, nickname = "", orderNote = "" }) {
+  placeOrder({ serviceMode, tableToken = null, pickupSlot = null, paymentMethod, lines, nickname = "", orderNote = "" }) {
     const draft = this._clone();
     if (!draft.outlet.acceptingOrders) {
       return { ok: false, error: "Pesanan QR sedang dijeda sementara oleh kasir." };
@@ -526,6 +565,15 @@ export class DemoStore {
     if (serviceMode === "dine_in") {
       table = draft.tables.find((t) => t.qrToken === tableToken && t.active);
       if (!table) return { ok: false, error: "QR meja tidak aktif atau tidak ditemukan." };
+    }
+    let slotObj = null;
+    if (serviceMode === "preorder") {
+      slotObj = (draft.pickupSlots || []).find((s) => s.time === pickupSlot);
+      if (!slotObj) return { ok: false, error: "Pilih slot waktu ambil pre-order terlebih dahulu." };
+      const used = draft.orders.filter(
+        (o) => o.serviceMode === "preorder" && o.pickupSlot === slotObj.time && !["cancelled", "voided"].includes(o.status)
+      ).length;
+      if (used >= slotObj.quota) return { ok: false, error: `Kuota slot ${slotObj.time} sudah penuh. Pilih slot lain.` };
     }
 
     const builtLines = [];
@@ -564,15 +612,17 @@ export class DemoStore {
     const existingBills = new Set(draft.orders.map((o) => o.billCode));
     const billCode = makeBillCode(existingBills);
     const isQris = paymentMethod === "qris";
+    const resolvedMode = serviceMode === "dine_in" ? "dine_in" : serviceMode === "preorder" ? "preorder" : "takeaway";
     const order = {
       id: uid("ord"),
       publicToken: uid("tok"),
       billCode,
       queueNo: null,
       queueCode: null,
-      serviceMode: serviceMode === "dine_in" ? "dine_in" : "takeaway",
+      serviceMode: resolvedMode,
+      pickupSlot: slotObj ? slotObj.time : null,
       tableNumber: table ? table.number : null,
-      tableLabel: table ? table.label : "Bungkus",
+      tableLabel: table ? table.label : slotObj ? `Pre-Order ${slotObj.time}` : "Bungkus",
       nickname: String(nickname || "").trim().slice(0, 40),
       orderNote: String(orderNote || "").trim().slice(0, 160),
       paymentMethod: isQris ? "qris" : "cash",
@@ -700,6 +750,53 @@ export class DemoStore {
     this._audit(draft, cashierName, "cashier.confirm_cash", `${order.billCode} -> ${code}, tunai ${received}, kembali ${order.cashChange}.`);
     this._persist(draft, { kind: "order_paid", orderId: order.id, queueCode: code });
     return { ok: true, order };
+  }
+
+  confirmStaticQrisPayment(billInput, cashierName = "Kasir Demo") {
+    const normalized = normalizeBillCode(billInput);
+    const draft = this._clone();
+    const order = draft.orders.find((o) => o.billCode === normalized && (o.status === "awaiting_cash" || o.status === "awaiting_payment"));
+    if (!order) {
+      return { ok: false, error: `Kode tagihan ${normalized || "-"} tidak ditemukan atau sudah lunas.` };
+    }
+    const { no, code } = this._issueQueue(draft);
+    const now = Date.now();
+    order.queueNo = no;
+    order.queueCode = code;
+    order.paymentMethod = "qris";
+    order.paymentStatus = "paid";
+    order.status = "queued";
+    order.paidAt = now;
+    order.cashReceived = null;
+    order.cashChange = null;
+    order.cashierName = cashierName;
+    this._audit(draft, cashierName, "cashier.confirm_qris", `${order.billCode} -> ${code}, lunas QRIS statis kantin (${order.total}).`);
+    this._persist(draft, { kind: "order_paid", orderId: order.id, queueCode: code });
+    return { ok: true, order };
+  }
+
+  recordLeftover(itemId, qty, note = "", actor = "Pemilik Demo") {
+    const cleanQty = Math.trunc(Number(qty) || 0);
+    if (cleanQty < 0 || cleanQty > 500) {
+      return { ok: false, error: "Jumlah sisa porsi harus antara 0 sampai 500." };
+    }
+    const draft = this._clone();
+    const item = draft.items.find((i) => i.id === itemId);
+    if (!item) return { ok: false, error: "Menu tidak ditemukan." };
+    if (!Array.isArray(draft.leftoverLogs)) draft.leftoverLogs = [];
+    const entry = {
+      id: uid("lft"),
+      itemId: item.id,
+      itemName: item.name,
+      qty: cleanQty,
+      note: String(note || "").trim().slice(0, 120),
+      at: Date.now(),
+      actor,
+    };
+    draft.leftoverLogs.unshift(entry);
+    this._audit(draft, actor, "sdg12.leftover", `Catat sisa porsi ${item.name}: ${cleanQty} porsi.`);
+    this._persist(draft, { kind: "leftover_recorded", entry });
+    return { ok: true, entry };
   }
 
   createCounterOrder({ lines, paymentMethod = "cash", cashReceived = null, cashierName = "Kasir Demo", nickname = "" }) {
@@ -872,6 +969,22 @@ export class DemoStore {
     const price = Math.trunc(Number(payload.price) || 0);
     if (!name) return { ok: false, error: "Nama menu wajib diisi." };
     if (price < 500 || price > 10000000) return { ok: false, error: "Harga harus antara Rp500 sampai Rp10.000.000." };
+    let nextPhotoUrl;
+    if (payload.photoUrl !== undefined) {
+      if (payload.photoUrl === null || payload.photoUrl === "") {
+        nextPhotoUrl = null;
+      } else if (typeof payload.photoUrl === "string") {
+        const cleanUrl = payload.photoUrl.trim();
+        const isSafeDemoPhoto = cleanUrl.startsWith("/assets/demo/photos/") && /^[a-z0-9/_.-]+$/i.test(cleanUrl);
+        const isSafeDataUrl = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(cleanUrl) && cleanUrl.length <= 260000;
+        if (!isSafeDemoPhoto && !isSafeDataUrl) {
+          return { ok: false, error: "Format foto tidak didukung atau ukuran terlalu besar (maks 200 KB setelah kompresi)." };
+        }
+        nextPhotoUrl = cleanUrl;
+      } else {
+        return { ok: false, error: "Format foto tidak valid." };
+      }
+    }
     const draft = this._clone();
     if (payload.id) {
       const existing = draft.items.find((i) => i.id === payload.id);
@@ -881,6 +994,7 @@ export class DemoStore {
       existing.categoryId = payload.categoryId || existing.categoryId;
       existing.description = String(payload.description || "").trim();
       existing.prepMinutes = Math.max(1, Math.min(90, Math.trunc(Number(payload.prepMinutes) || existing.prepMinutes)));
+      if (nextPhotoUrl !== undefined) existing.photoUrl = nextPhotoUrl;
       this._audit(draft, actor, "menu.update", `Ubah menu ${existing.name} (${existing.price}).`);
       this._persist(draft, { kind: "menu_updated", itemId: existing.id });
       return { ok: true, item: existing };
@@ -894,6 +1008,7 @@ export class DemoStore {
       prepMinutes: Math.max(1, Math.min(90, Math.trunc(Number(payload.prepMinutes) || 5))),
       available: true,
       archived: false,
+      photoUrl: nextPhotoUrl === undefined ? null : nextPhotoUrl,
       description: String(payload.description || "").trim(),
     };
     draft.items.push(item);
@@ -1019,6 +1134,27 @@ export class DemoStore {
       cur.total += o.total;
       byCashier.set(key, cur);
     }
+    const itemSales = new Map();
+    let readyDurSumMs = 0;
+    let readyDurCount = 0;
+    for (const o of paid) {
+      for (const l of o.lines) {
+        const cur = itemSales.get(l.name) || { name: l.name, qty: 0, revenue: 0 };
+        cur.qty += l.qty;
+        cur.revenue += l.lineTotal;
+        itemSales.set(l.name, cur);
+      }
+      if (o.readyAt && o.paidAt && o.readyAt >= o.paidAt) {
+        readyDurSumMs += o.readyAt - o.paidAt;
+        readyDurCount += 1;
+      }
+    }
+    const topItems = Array.from(itemSales.values()).sort((a, b) => b.qty - a.qty).slice(0, 5);
+    const leftovers = Array.isArray(this.state.leftoverLogs) ? this.state.leftoverLogs : [];
+    const leftoverTotalPortions = leftovers.reduce((s, l) => s + (l.qty || 0), 0);
+    const preorderCount = paid.filter((o) => o.serviceMode === "preorder").length;
+    const paperSheetsSaved = paid.length;
+    const avgReadyMinutes = readyDurCount > 0 ? Math.max(1, Math.round(readyDurSumMs / readyDurCount / 60000)) : 5;
     return {
       date: businessDate(Date.now(), this.state.outlet.utcOffsetMinutes),
       grossRevenue: paid.reduce((s, o) => s + o.total, 0),
@@ -1030,6 +1166,12 @@ export class DemoStore {
       voidCount: voided.length,
       voidTotal: voided.reduce((s, o) => s + o.total, 0),
       byCashier: Array.from(byCashier.values()),
+      topItems,
+      leftovers,
+      leftoverTotalPortions,
+      preorderCount,
+      paperSheetsSaved,
+      avgReadyMinutes,
       orders: this.state.orders.filter((o) => o.paymentStatus === "paid" || o.status === "voided"),
     };
   }

@@ -1,8 +1,8 @@
 //! The optional demo photos (BUILD_SPEC 3.9.1, 9.8, 12.8): `assets/demo/photos/<slug>.jpg`
 //! at the repository root (WP-ASSETS), embedded into this binary and attached to the demo
 //! items through `pos_core::seed::attach_demo_photos`, which runs each file through the normal
-//! upload pipeline (5.9). The folder holds no photos in this build (section 20 OA-05) and may
-//! not exist at all; zero photos is the normal case and leaves the monogram fallback (DESIGN 7.3).
+//! upload pipeline (5.9). Ships with the 12 demo menu photos in `assets/demo/photos/` (and
+//! still supports an empty folder via `#[allow_missing = true]` with monogram fallback, DESIGN 7.3).
 
 use std::borrow::Cow;
 
@@ -71,8 +71,8 @@ mod tests {
     use pos_core::testing::TestApp;
 
     /// What the binary does on a demo start: `attach` gives exactly the demo items whose
-    /// `<slug>.jpg` is embedded a photo, and reports that count. In this build the folder holds
-    /// no photos (OA-05), so it returns 0 and every item keeps the monogram fallback.
+    /// `<slug>.jpg` is embedded a photo, and reports that count (all 12 demo photos when
+    /// `assets/demo/photos/` is populated, or 0 with monogram fallback when empty).
     #[tokio::test]
     async fn attach_adds_exactly_the_embedded_photos() {
         let app = TestApp::new().await;

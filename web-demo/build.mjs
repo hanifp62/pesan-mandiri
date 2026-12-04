@@ -83,7 +83,33 @@ function build() {
     hash.update(fs.readFileSync(srcAbs));
   }
 
-  // 2. Copy demo app sources.
+  // 2. Copy canonical demo menu photos from assets/demo/photos/ (shared single source with crates/pos-server).
+  const photoDir = path.join(ROOT, "assets/demo/photos");
+  const expectedPhotos = [
+    "mie-goreng-pedas.jpg",
+    "mie-kuah-ayam.jpg",
+    "nasi-goreng-telur.jpg",
+    "nasi-ayam-geprek.jpg",
+    "pangsit-goreng.jpg",
+    "tahu-crispy.jpg",
+    "kentang-goreng.jpg",
+    "lumpia-sayur.jpg",
+    "es-teh-manis.jpg",
+    "jeruk-peras.jpg",
+    "kopi-susu.jpg",
+    "air-mineral.jpg",
+  ];
+  for (const photo of expectedPhotos) {
+    const srcAbs = path.join(photoDir, photo);
+    if (!fs.existsSync(srcAbs)) {
+      throw new Error(`Missing demo menu photo: ${path.relative(ROOT, srcAbs)}`);
+    }
+    const dstAbs = path.join(DIST, "assets/demo/photos", photo);
+    copyFileEnsure(srcAbs, dstAbs);
+    hash.update(fs.readFileSync(srcAbs));
+  }
+
+  // 3. Copy demo app sources.
   const srcFiles = fs.readdirSync(SRC).sort();
   for (const file of srcFiles) {
     const srcAbs = path.join(SRC, file);
@@ -95,7 +121,7 @@ function build() {
 
   const buildHash = hash.digest("hex").slice(0, 12);
 
-  // 3. Emit index.html (strict CSP: zero inline scripts, zero inline styles, self-hosted fonts).
+  // 4. Emit index.html (strict CSP: zero inline scripts, zero inline styles, self-hosted fonts).
   const indexHtml = `<!DOCTYPE html>
 <html lang="id" data-theme="light" data-app-version="${version}">
 <head>

@@ -1,8 +1,8 @@
-// Pesan Mandiri v0.1.1 live demo router, event dispatcher, and realtime audio/voice controller.
+// Pesan Mandiri v0.1.1 live demo router, event dispatcher, live timers, and audio/voice controller.
 
 import * as audio from "../ui/js/audio.js";
 import * as announcer from "../ui/js/announcer.js";
-import { hhmm, rupiah } from "../ui/js/format.js";
+import { hhmm, mmss, rupiah } from "../ui/js/format.js";
 import { DemoStore, getStaffTheme, normalizeBillCode, setStaffTheme } from "./store.js";
 import {
   renderCustomerMenu,
@@ -34,8 +34,11 @@ const ui = {
   cart: [],
   checkoutOpen: false,
   activeCategoryId: "",
+  customerSearch: "",
+  pickupSlot: "12.00",
   errorMessage: "",
   kasirTab: "bills",
+  kasirSearch: "",
   selectedBillCode: "",
   billQuery: "",
   cashInput: "",
@@ -45,6 +48,7 @@ const ui = {
   stockDrawerOpen: false,
   kitchenSound: false,
   admCategoryId: "",
+  admSearch: "",
   admShowArchived: false,
   tvSoundUnlocked: false,
   tvMuted: false,
@@ -148,6 +152,7 @@ function resolveRoute(pathname, searchParams) {
       cart: ui.cart,
       checkoutOpen: ui.checkoutOpen,
       activeCategoryId: ui.activeCategoryId,
+      searchQuery: ui.customerSearch,
       appVersion: APP_VERSION,
       errorMessage: ui.errorMessage,
     });
@@ -161,6 +166,22 @@ function resolveRoute(pathname, searchParams) {
       cart: ui.cart,
       checkoutOpen: ui.checkoutOpen,
       activeCategoryId: ui.activeCategoryId,
+      searchQuery: ui.customerSearch,
+      appVersion: APP_VERSION,
+      errorMessage: ui.errorMessage,
+    });
+  }
+
+  if (pathname === "/preorder" || pathname.startsWith("/preorder/")) {
+    setSurface("customer", "light", `Pre-Order Kelas · ${state.outlet.name}`);
+    return renderCustomerMenu(state, {
+      mode: "preorder",
+      table: null,
+      pickupSlot: ui.pickupSlot,
+      cart: ui.cart,
+      checkoutOpen: ui.checkoutOpen,
+      activeCategoryId: ui.activeCategoryId,
+      searchQuery: ui.customerSearch,
       appVersion: APP_VERSION,
       errorMessage: ui.errorMessage,
     });
@@ -224,8 +245,6 @@ function resolveRoute(pathname, searchParams) {
     let staff = store.getStaffSession();
     const adminAreas = ["menu", "meja", "laporan", "pengaturan"];
     if (!staff) {
-      // Auto-select matching demo role when jumping from simulation hub so demo works smoothly
-      // while keeping full manual PIN login available at /staff/login.
       if (areaKey === "kasir") {
         store.loginStaff("KASIR", "222222");
       } else if (areaKey === "antrean") {
@@ -269,6 +288,7 @@ function resolveRoute(pathname, searchParams) {
         cashInput: ui.cashInput,
         counterCart: ui.counterCart,
         counterPayment: ui.counterPayment,
+        kasirSearch: ui.kasirSearch,
         lastPaidOrder: ui.lastPaidOrder,
         errorMessage: ui.errorMessage,
       });
@@ -287,6 +307,7 @@ function resolveRoute(pathname, searchParams) {
       const body = renderAdminMenuBody(state, {
         selectedCategoryId: ui.admCategoryId,
         showArchived: ui.admShowArchived,
+        admSearch: ui.admSearch,
       });
       return renderStaffShell(state, staff, "menu", body, { theme, appVersion: APP_VERSION });
     }
@@ -300,7 +321,7 @@ function resolveRoute(pathname, searchParams) {
     }
 
     if (areaKey === "pengaturan") {
-      return renderStaffShell(state, staff, "pengaturan", renderAdminSettingsBody(state), { theme, appVersion: APP_VERSION });
+      return renderStaffShell(state, staff, "pengaturan", renderAdminSettingsBody(state, staff), { theme, appVersion: APP_VERSION });
     }
   }
 
@@ -314,6 +335,63 @@ function render() {
   const url = currentUrl();
   const html = resolveRoute(url.pathname, url.searchParams);
   if (html !== null) root.innerHTML = html;
+}
+
+// Focus-preserving live search filters (zero DOM thrash, keeps keyboard/IME cursor stable)
+function applyCustomerSearchFilter(query) {
+  ui.customerSearch = query;
+  const q = query.trim().toLowerCase();
+  const clearBtn = document.querySelector('[data-clear-search="customer"]');
+  if (clearBtn) clearBtn.hidden = !q;
+
+  let totalMatched = 0;
+  for (const sec of document.querySelectorAll("[data-menu-section]")) {
+    let secMatched = 0;
+    for (const card of sec.querySelectorAll("[data-menu-card]")) {
+      const hay = card.dataset.searchText || "";
+      const ok = !q || hay.includes(q);
+      card.hidden = !ok;
+      if (ok) secMatched += 1;
+    }
+    sec.hidden = secMatched === 0;
+    totalMatched += secMatched;
+  }
+  const empty = document.getElementById("cs-search-empty");
+  if (empty) empty.hidden = totalMatched > 0;
+}
+
+function applyKasirSearchFilter(query) {
+  ui.kasirSearch = query;
+  const q = query.trim().toLowerCase();
+  const clearBtn = document.querySelector('[data-clear-search="kasir"]');
+  if (clearBtn) clearBtn.hidden = !q;
+
+  let matched = 0;
+  for (const tile of document.querySelectorAll("[data-ks-tile]")) {
+    const ok = !q || (tile.dataset.searchText || "").includes(q);
+    tile.hidden = !ok;
+    if (ok) matched += 1;
+  }
+  const empty = document.getElementById("ks-search-empty");
+  if (empty) empty.hidden = matched > 0;
+}
+
+function applyAdminSearchFilter(query) {
+  ui.admSearch = query;
+  const q = query.trim().toLowerCase();
+  const clearBtn = document.querySelector('[data-clear-search="admin"]');
+  if (clearBtn) clearBtn.hidden = !q;
+
+  let matched = 0;
+  for (const row of document.querySelectorAll("[data-adm-row]")) {
+    const ok = !q || (row.dataset.searchText || "").includes(q);
+    row.hidden = !ok;
+    if (ok) matched += 1;
+  }
+  const countEl = document.getElementById("adm-menu-count");
+  if (countEl) countEl.textContent = String(matched);
+  const empty = document.getElementById("adm-search-empty");
+  if (empty) empty.hidden = matched > 0;
 }
 
 function openDialogHtml(html, afterOpen) {
@@ -331,15 +409,16 @@ function openDialogHtml(html, afterOpen) {
   }
 }
 
-function updateItemDialogTotal(dlg, basePrice) {
+function updateItemDialogTotal(dlg, basePrice, canOrder) {
+  const btn = dlg.querySelector("#pm-item-submit");
+  if (!btn || !canOrder) return;
   const qtyEl = dlg.querySelector("#pm-item-qty");
   const qty = Number.parseInt(qtyEl?.textContent || "1", 10) || 1;
   let delta = 0;
   for (const inp of dlg.querySelectorAll("input:checked[data-delta]")) {
     delta += Number.parseInt(inp.dataset.delta || "0", 10) || 0;
   }
-  const btn = dlg.querySelector("#pm-item-submit");
-  if (btn) btn.textContent = `Tambahkan · ${rupiah((basePrice + delta) * qty)}`;
+  btn.textContent = `Tambahkan · ${rupiah((basePrice + delta) * qty)}`;
 }
 
 function addLineToCart(targetCart, state, item, optionIds, qty, note) {
@@ -354,7 +433,16 @@ function addLineToCart(targetCart, state, item, optionIds, qty, note) {
       }
     }
   }
-  const lineTotal = (item.price + delta) * qty;
+  const cleanNote = String(note || "").trim();
+  const keyOpts = opts.map((o) => o.id).sort().join(",");
+  const existing = targetCart.find(
+    (l) => l.itemId === item.id && l.note === cleanNote && [...l.optionIds].sort().join(",") === keyOpts
+  );
+  if (existing) {
+    existing.qty = Math.min(99, existing.qty + qty);
+    existing.lineTotal = (item.price + delta) * existing.qty;
+    return;
+  }
   targetCart.push({
     itemId: item.id,
     name: item.name,
@@ -362,8 +450,8 @@ function addLineToCart(targetCart, state, item, optionIds, qty, note) {
     optionIds: opts.map((o) => o.id),
     options: opts,
     qty,
-    note,
-    lineTotal,
+    note: cleanNote,
+    lineTotal: (item.price + delta) * qty,
   });
 }
 
@@ -379,12 +467,43 @@ function triggerCsvDownload(csvText, filename) {
   URL.revokeObjectURL(url);
 }
 
+// Compress uploaded Admin Menu image client-side to 720x540 JPEG (max ~60 KB) for smooth localStorage persistence
+function resizeImageToJpegDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file foto."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("File gambar tidak valid."));
+      img.onload = () => {
+        const targetW = 720;
+        const targetH = 540;
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas tidak tersedia."));
+          return;
+        }
+        const scale = Math.max(targetW / img.width, targetH / img.height);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        ctx.drawImage(img, (targetW - drawW) / 2, (targetH - drawH) / 2, drawW, drawH);
+        resolve(canvas.toDataURL("image/jpeg", 0.8));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 // Global click handler
 document.addEventListener("click", (ev) => {
-  // Close open account menu dropdowns when clicking outside them
   for (const openMenu of document.querySelectorAll("details.ss-user[open]")) {
     if (!openMenu.contains(ev.target)) openMenu.removeAttribute("open");
   }
+
   const navLink = ev.target.closest("a[data-nav]");
   if (navLink && !ev.metaKey && !ev.ctrlKey && !ev.shiftKey) {
     ev.preventDefault();
@@ -400,6 +519,34 @@ document.addEventListener("click", (ev) => {
     return;
   }
 
+  const clearSearch = ev.target.closest("[data-clear-search]");
+  if (clearSearch) {
+    const scope = clearSearch.dataset.clearSearch;
+    if (scope === "customer") {
+      const inp = document.getElementById("cs-menu-search");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      applyCustomerSearchFilter("");
+    } else if (scope === "kasir") {
+      const inp = document.getElementById("ks-menu-search");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      applyKasirSearchFilter("");
+    } else if (scope === "admin") {
+      const inp = document.getElementById("adm-menu-search");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      applyAdminSearchFilter("");
+    }
+    return;
+  }
+
   const quickLogin = ev.target.closest("[data-quick-login]");
   if (quickLogin) {
     const res = store.loginStaff(quickLogin.dataset.quickLogin, quickLogin.dataset.pin);
@@ -410,17 +557,68 @@ document.addEventListener("click", (ev) => {
     return;
   }
 
+  const selectSlot = ev.target.closest("[data-select-slot]");
+  if (selectSlot) {
+    ui.pickupSlot = selectSlot.dataset.selectSlot;
+    showToast(`Slot ambil Pre-Order dipilih: ${ui.pickupSlot}`);
+    render();
+    return;
+  }
+
+  const confirmStaticQris = ev.target.closest("[data-confirm-static-qris]");
+  if (confirmStaticQris) {
+    const res = store.confirmStaticQrisPayment(
+      confirmStaticQris.dataset.confirmStaticQris,
+      store.getStaffSession()?.name || "Kasir Demo"
+    );
+    if (!res.ok) {
+      ui.errorMessage = res.error;
+      render();
+      return;
+    }
+    ui.lastPaidOrder = res.order;
+    ui.selectedBillCode = "";
+    ui.billQuery = "";
+    ui.cashInput = "";
+    ui.errorMessage = "";
+    showToast(`QRIS statis dikonfirmasi. Antrean ${res.order.queueCode} dikirim ke dapur.`);
+    render();
+    return;
+  }
+
   const catJump = ev.target.closest("[data-cat-jump]");
   if (catJump) {
     ev.preventDefault();
     const id = catJump.dataset.catJump;
     ui.activeCategoryId = id;
-    render();
+    if (ui.customerSearch) {
+      const inp = document.getElementById("cs-menu-search");
+      if (inp) inp.value = "";
+      applyCustomerSearchFilter("");
+    }
+    for (const chip of document.querySelectorAll("[data-cat-jump]")) {
+      if (chip.dataset.catJump === id) chip.setAttribute("aria-current", "true");
+      else chip.removeAttribute("aria-current");
+    }
     const sec = document.getElementById(`cat-${id}`);
     if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
 
+  // Clicking item name/card opens the full 4:3 photo detail sheet (even for items without options)
+  const openDetail = ev.target.closest("[data-open-detail]");
+  if (openDetail) {
+    const state = store.getState();
+    const item = state.items.find((i) => i.id === openDetail.dataset.openDetail);
+    if (!item) return;
+    const canOrder = item.available && state.outlet.acceptingOrders;
+    openDialogHtml(renderItemOptionDialog(state, item), (dlg) => {
+      updateItemDialogTotal(dlg, item.price, canOrder);
+    });
+    return;
+  }
+
+  // Clicking "+ Tambah" adds simple items in 1 tap or opens option sheet for configurable items
   const openItem = ev.target.closest("[data-open-item]");
   if (openItem) {
     const state = store.getState();
@@ -428,12 +626,12 @@ document.addEventListener("click", (ev) => {
     if (!item || !item.available) return;
     if (item.groupIds.length === 0) {
       addLineToCart(ui.cart, state, item, [], 1, "");
-      showToast(`${item.name} ditambahkan ke keranjang`);
+      showToast(`${item.name} ditambahkan ke keranjang.`);
       render();
       return;
     }
     openDialogHtml(renderItemOptionDialog(state, item), (dlg) => {
-      updateItemDialogTotal(dlg, item.price);
+      updateItemDialogTotal(dlg, item.price, state.outlet.acceptingOrders);
     });
     return;
   }
@@ -443,10 +641,11 @@ document.addEventListener("click", (ev) => {
     const dlg = sheetInc.closest("dialog");
     const qtyEl = dlg?.querySelector("#pm-item-qty");
     const itemId = dlg?.querySelector("#pm-item-form")?.dataset.itemId;
-    const item = store.getState().items.find((i) => i.id === itemId);
+    const state = store.getState();
+    const item = state.items.find((i) => i.id === itemId);
     if (qtyEl && item) {
       qtyEl.textContent = String(Math.min(99, (Number.parseInt(qtyEl.textContent, 10) || 1) + 1));
-      updateItemDialogTotal(dlg, item.price);
+      updateItemDialogTotal(dlg, item.price, item.available && state.outlet.acceptingOrders);
     }
     return;
   }
@@ -456,11 +655,46 @@ document.addEventListener("click", (ev) => {
     const dlg = sheetDec.closest("dialog");
     const qtyEl = dlg?.querySelector("#pm-item-qty");
     const itemId = dlg?.querySelector("#pm-item-form")?.dataset.itemId;
-    const item = store.getState().items.find((i) => i.id === itemId);
+    const state = store.getState();
+    const item = state.items.find((i) => i.id === itemId);
     if (qtyEl && item) {
       qtyEl.textContent = String(Math.max(1, (Number.parseInt(qtyEl.textContent, 10) || 1) - 1));
-      updateItemDialogTotal(dlg, item.price);
+      updateItemDialogTotal(dlg, item.price, item.available && state.outlet.acceptingOrders);
     }
+    return;
+  }
+
+  const reorderBtn = ev.target.closest("[data-reorder-token]");
+  if (reorderBtn) {
+    const state = store.getState();
+    const order = state.orders.find((o) => o.publicToken === reorderBtn.dataset.reorderToken);
+    if (!order) return;
+    let added = 0;
+    let skipped = 0;
+    for (const line of order.lines) {
+      const item = state.items.find((i) => i.id === line.itemId && !i.archived && i.available);
+      if (!item) {
+        skipped += 1;
+        continue;
+      }
+      const optIds = [];
+      for (const opt of line.options || []) {
+        for (const grp of state.optionGroups) {
+          const found = grp.options.find((o) => o.name === opt.name);
+          if (found) optIds.push(found.id);
+        }
+      }
+      addLineToCart(ui.cart, state, item, optIds, line.qty, line.note || "");
+      added += 1;
+    }
+    ui.checkoutOpen = added > 0;
+    showToast(
+      skipped > 0
+        ? `${added} menu dimuat ke keranjang (${skipped} menu sedang habis).`
+        : `${added} menu dimuat ulang ke keranjang.`
+    );
+    const target = order.tableNumber ? `/q/demo-meja-${order.tableNumber}` : `/o/${state.outlet.slug}`;
+    navigate(target);
     return;
   }
 
@@ -482,6 +716,9 @@ document.addEventListener("click", (ev) => {
       ui.cart = [];
       ui.counterCart = [];
       ui.checkoutOpen = false;
+      ui.customerSearch = "";
+      ui.kasirSearch = "";
+      ui.admSearch = "";
       ui.lastPaidOrder = null;
       ui.selectedBillCode = "";
       showToast("Data simulasi Kantin Demo berhasil direset ke kondisi awal.");
@@ -520,6 +757,22 @@ document.addEventListener("click", (ev) => {
       showToast("Panggilan tes suara dikirim ke Monitor TV.");
       return;
     }
+  }
+
+  const clearPhotoBtn = ev.target.closest("[data-clear-menu-photo]");
+  if (clearPhotoBtn) {
+    const dlg = clearPhotoBtn.closest("dialog");
+    const hiddenInput = dlg?.querySelector("#m-photo-url");
+    const preview = dlg?.querySelector("#m-photo-preview");
+    if (hiddenInput) hiddenInput.value = "";
+    if (preview) {
+      const span = document.createElement("span");
+      span.className = "monogram";
+      span.textContent = preview.dataset.fallback || "PM";
+      preview.replaceChildren(span);
+    }
+    clearPhotoBtn.hidden = true;
+    return;
   }
 
   const cartInc = ev.target.closest("[data-cart-inc]");
@@ -649,6 +902,35 @@ document.addEventListener("click", (ev) => {
     return;
   }
 
+  const counterInc = ev.target.closest("[data-counter-inc]");
+  if (counterInc) {
+    const line = ui.counterCart[Number.parseInt(counterInc.dataset.counterInc, 10)];
+    if (line) {
+      const unit = line.lineTotal / line.qty;
+      line.qty = Math.min(99, line.qty + 1);
+      line.lineTotal = unit * line.qty;
+      render();
+    }
+    return;
+  }
+
+  const counterDec = ev.target.closest("[data-counter-dec]");
+  if (counterDec) {
+    const idx = Number.parseInt(counterDec.dataset.counterDec, 10);
+    const line = ui.counterCart[idx];
+    if (line) {
+      if (line.qty <= 1) {
+        ui.counterCart.splice(idx, 1);
+      } else {
+        const unit = line.lineTotal / line.qty;
+        line.qty -= 1;
+        line.lineTotal = unit * line.qty;
+      }
+      render();
+    }
+    return;
+  }
+
   const counterRm = ev.target.closest("[data-counter-rm]");
   if (counterRm) {
     ui.counterCart.splice(Number.parseInt(counterRm.dataset.counterRm, 10), 1);
@@ -665,7 +947,7 @@ document.addEventListener("click", (ev) => {
       store.getStaffSession()?.name || "Dapur Demo"
     );
     if (res.ok) {
-      showToast(`Tiket ${res.order.queueCode} -> ${res.order.status}`);
+      showToast(`Tiket ${res.order.queueCode} diperbarui.`);
     }
     return;
   }
@@ -847,8 +1129,39 @@ document.addEventListener("change", (ev) => {
   if (ev.target.matches("#pm-item-form input")) {
     const dlg = ev.target.closest("dialog");
     const itemId = dlg?.querySelector("#pm-item-form")?.dataset.itemId;
-    const item = store.getState().items.find((i) => i.id === itemId);
-    if (dlg && item) updateItemDialogTotal(dlg, item.price);
+    const state = store.getState();
+    const item = state.items.find((i) => i.id === itemId);
+    if (dlg && item) updateItemDialogTotal(dlg, item.price, item.available && state.outlet.acceptingOrders);
+    return;
+  }
+  if (ev.target.id === "m-photo-file") {
+    const file = ev.target.files?.[0];
+    const dlg = ev.target.closest("dialog");
+    const errEl = dlg?.querySelector("#pm-menu-error");
+    if (!file || !dlg) return;
+    resizeImageToJpegDataUrl(file)
+      .then((dataUrl) => {
+        const hiddenInput = dlg.querySelector("#m-photo-url");
+        const preview = dlg.querySelector("#m-photo-preview");
+        const clearBtn = dlg.querySelector("#m-photo-clear");
+        if (hiddenInput) hiddenInput.value = dataUrl;
+        if (preview) {
+          const img = document.createElement("img");
+          img.src = dataUrl;
+          img.alt = "Pratinjau foto menu";
+          img.width = 96;
+          img.height = 96;
+          preview.replaceChildren(img);
+        }
+        if (clearBtn) clearBtn.hidden = false;
+        if (errEl) errEl.hidden = true;
+      })
+      .catch((err) => {
+        if (errEl) {
+          errEl.textContent = err?.message || "Gagal memproses foto.";
+          errEl.hidden = false;
+        }
+      });
     return;
   }
   if (ev.target.matches('input[name="counterPay"]')) {
@@ -867,6 +1180,18 @@ document.addEventListener("change", (ev) => {
 });
 
 document.addEventListener("input", (ev) => {
+  if (ev.target.id === "cs-menu-search") {
+    applyCustomerSearchFilter(ev.target.value);
+    return;
+  }
+  if (ev.target.id === "ks-menu-search") {
+    applyKasirSearchFilter(ev.target.value);
+    return;
+  }
+  if (ev.target.id === "adm-menu-search") {
+    applyAdminSearchFilter(ev.target.value);
+    return;
+  }
   if (ev.target.id === "ks-cash-input") {
     ui.cashInput = ev.target.value;
     const form = ev.target.closest("#kasir-pay-form");
@@ -874,7 +1199,13 @@ document.addEventListener("input", (ev) => {
     if (bill && form) {
       const diff = (Number.parseInt(ui.cashInput, 10) || 0) - bill.total;
       const submitBtn = form.querySelector('button[type="submit"]');
+      const box = form.querySelector("#ks-change-box");
+      const display = form.querySelector("#ks-change-display");
+      const note = form.querySelector("#ks-change-note");
       if (submitBtn) submitBtn.disabled = diff < 0;
+      if (box) box.dataset.kind = diff < 0 ? "short" : diff === 0 ? "exact" : "enough";
+      if (note) note.textContent = diff < 0 ? "Uang diterima belum cukup" : diff === 0 ? "Uang pas, tidak ada kembalian" : "Kembalian untuk pembeli";
+      if (display) display.textContent = diff >= 0 ? rupiah(diff) : `Kurang ${rupiah(Math.abs(diff))}`;
     }
   }
 });
@@ -888,7 +1219,7 @@ document.addEventListener("submit", (ev) => {
     ev.preventDefault();
     const state = store.getState();
     const item = state.items.find((i) => i.id === form.dataset.itemId);
-    if (!item) return;
+    if (!item || !item.available || !state.outlet.acceptingOrders) return;
     const selectedOptIds = [];
     for (const fs of form.querySelectorAll("fieldset[data-group-id]")) {
       const min = Number.parseInt(fs.dataset.min || "0", 10);
@@ -919,6 +1250,7 @@ document.addEventListener("submit", (ev) => {
     const res = store.placeOrder({
       serviceMode: form.dataset.serviceMode,
       tableToken: form.dataset.tableToken || null,
+      pickupSlot: form.dataset.pickupSlot || ui.pickupSlot || null,
       paymentMethod: String(fd.get("paymentMethod") || "qris"),
       lines: ui.cart,
       nickname: String(fd.get("nickname") || ""),
@@ -1016,12 +1348,15 @@ document.addEventListener("submit", (ev) => {
   if (form.id === "pm-menu-form") {
     ev.preventDefault();
     const fd = new FormData(form);
+    const rawPhoto = String(fd.get("photoUrl") || "").trim();
     const res = store.saveMenuItem({
       id: form.dataset.editId || null,
       name: fd.get("name"),
       categoryId: fd.get("categoryId"),
       price: fd.get("price"),
       description: fd.get("description"),
+      prepMinutes: fd.get("prepMinutes"),
+      photoUrl: rawPhoto ? rawPhoto : null,
     }, store.getStaffSession()?.name || "Pemilik Demo");
     if (!res.ok) {
       const err = form.querySelector("#pm-menu-error");
@@ -1067,6 +1402,43 @@ document.addEventListener("submit", (ev) => {
       tvTheme: String(fd.get("tvTheme") || "dark"),
     }, store.getStaffSession()?.name || "Pemilik Demo");
     showToast("Pengaturan outlet disimpan dan disinkronkan.");
+    return;
+  }
+
+  if (form.id === "pm-leftover-form") {
+    ev.preventDefault();
+    const fd = new FormData(form);
+    const res = store.recordLeftover(
+      fd.get("itemId"),
+      fd.get("qty"),
+      fd.get("note"),
+      store.getStaffSession()?.name || "Pemilik Demo"
+    );
+    if (res.ok) {
+      showToast(`Sisa porsi ${res.entry.itemName} (${res.entry.qty} porsi) dicatat.`);
+    } else {
+      showToast(res.error);
+    }
+    return;
+  }
+
+  if (form.id === "pm-pin-form") {
+    ev.preventDefault();
+    const staff = store.getStaffSession();
+    if (!staff) return;
+    const fd = new FormData(form);
+    const res = store.changeStaffPin(staff.id, fd.get("oldPin"), fd.get("newPin"));
+    const errEl = form.querySelector("#pm-pin-error");
+    if (!res.ok) {
+      if (errEl) {
+        errEl.textContent = res.error;
+        errEl.hidden = false;
+      }
+      return;
+    }
+    if (errEl) errEl.hidden = true;
+    form.reset();
+    showToast(`PIN untuk ${staff.code} berhasil diperbarui.`);
   }
 });
 
@@ -1092,16 +1464,51 @@ store.subscribe((state, event) => {
   render();
 });
 
-// Live clock, undo countdown, and timer updates without full DOM thrash unless countdown is active
+// Zero-flicker targeted live clock, kitchen elapsed SLA, payment countdown, and undo bar updates
 window.setInterval(() => {
+  const now = Date.now();
   const state = store.getState();
-  const clockText = hhmm(Date.now(), state.outlet.utcOffsetMinutes);
+  const clockText = hhmm(now, state.outlet.utcOffsetMinutes);
   for (const el of document.querySelectorAll("[data-clock]")) {
     el.textContent = clockText;
   }
-  const path = window.location.pathname;
-  if (path.startsWith("/staff/antrean") || path.startsWith("/pesanan/")) {
-    if (!document.querySelector("dialog[open]")) render();
+
+  for (const el of document.querySelectorAll("[data-elapsed-from]")) {
+    const startMs = Number(el.dataset.elapsedFrom);
+    if (!Number.isFinite(startMs)) continue;
+    const elapsed = Math.max(0, now - startMs);
+    el.textContent = mmss(elapsed);
+    const ticket = el.closest(".ticket");
+    if (ticket) {
+      ticket.classList.toggle("sla-crit", elapsed > 15 * 60 * 1000);
+      ticket.classList.toggle("sla-warn", elapsed > 10 * 60 * 1000 && elapsed <= 15 * 60 * 1000);
+    }
+  }
+
+  for (const el of document.querySelectorAll("[data-countdown-until]")) {
+    const untilMs = Number(el.dataset.countdownUntil);
+    if (!Number.isFinite(untilMs)) continue;
+    const rem = Math.max(0, untilMs - now);
+    const valEl = el.querySelector("[data-countdown-value]");
+    if (valEl) valEl.textContent = mmss(rem);
+    el.classList.toggle("is-expired", rem === 0);
+    el.classList.toggle("is-warning", rem > 0 && rem < 180000);
+  }
+
+  let undoExpired = false;
+  for (const bar of document.querySelectorAll("[data-undo-until]")) {
+    const untilMs = Number(bar.dataset.undoUntil);
+    if (!Number.isFinite(untilMs)) continue;
+    if (now >= untilMs) {
+      undoExpired = true;
+    } else {
+      const sec = Math.ceil((untilMs - now) / 1000);
+      const txt = bar.querySelector("[data-undo-text]");
+      if (txt) txt.textContent = `Baru ditandai siap (${sec} dtk)`;
+    }
+  }
+  if (undoExpired && !document.querySelector("dialog[open]")) {
+    render();
   }
 }, 1000);
 

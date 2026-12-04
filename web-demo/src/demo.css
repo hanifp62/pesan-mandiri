@@ -1,13 +1,29 @@
 /* Thin additive layout rules for the Pesan Mandiri v0.1.1 interactive web demo.
    Built exclusively on tokens from crates/pos-ui/assets/css/tokens.css & ops.css.
-   Zero raw colors, zero em/en dashes, WCAG 2.2 AA contrast & 44px+ touch targets. */
+   Zero em/en dashes, zero inline styles, WCAG 2.2 AA contrast & 44px+ touch targets. */
 
+body {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Top simulation switcher: compact single-row scroll on narrow phones so content starts above the fold */
 .demo-switcher {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-sm);
+  gap: var(--space-xs) var(--space-md);
   padding: var(--space-xs) var(--space-lg);
   background: var(--color-semantic-warning-chip-bg);
   color: var(--color-semantic-warning-chip-ink);
@@ -16,16 +32,22 @@
   font-weight: 600;
 }
 
+.demo-switcher-label {
+  white-space: nowrap;
+}
+
 .demo-switcher-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--target-gap);
+  min-width: 0;
 }
 
 .demo-switcher-link {
   display: inline-flex;
   align-items: center;
+  flex: none;
   min-height: var(--target-min);
   padding: 0 var(--space-md);
   border-radius: var(--radius-md);
@@ -35,6 +57,8 @@
   font-size: var(--fs-ui-label);
   font-weight: 600;
   text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
 }
 
 .demo-switcher-link[aria-current="page"] {
@@ -43,6 +67,53 @@
   color: var(--c-on-action);
 }
 
+@media (max-width: 639.98px) {
+  .demo-switcher {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-md);
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .demo-switcher-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .demo-switcher-links {
+    flex-wrap: nowrap;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .demo-switcher-links::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Crisp subtle photo framing matching light and dark surfaces */
+.item-card-media > img,
+.sheet-photo,
+.demo-tile-thumb,
+.adm-thumb,
+.hub-photo-card img,
+.adm-photo-preview img {
+  display: block;
+  background: var(--c-canvas);
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+[data-theme="dark"] .demo-tile-thumb,
+[data-theme="dark"] .adm-thumb,
+[data-theme="dark"] .adm-photo-preview img {
+  outline-color: oklch(1 0 0 / 0.14);
+}
+
+/* Landing hub */
 .hub-shell {
   max-width: 1040px;
   margin-inline: auto;
@@ -85,6 +156,78 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--target-gap);
+}
+
+/* Authentic menu photo showcase on landing hub */
+.hub-showcase {
+  display: grid;
+  gap: var(--space-md);
+}
+
+.hub-showcase-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.hub-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+@media (min-width: 640px) {
+  .hub-photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .hub-photo-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.hub-photo-card {
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+  padding: var(--space-xs);
+  border: 1px solid var(--c-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+
+.hub-photo-card img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.hub-photo-meta {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-2xs) var(--space-xs) var(--space-xs);
+}
+
+.hub-photo-name {
+  font-size: var(--fs-ui-label);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.hub-photo-price {
+  font-size: var(--fs-caption);
+  color: var(--c-muted);
+  font-weight: 600;
 }
 
 .hub-grid {
@@ -145,6 +288,80 @@
   gap: var(--target-gap);
 }
 
+/* Search bar (shared by Customer Menu, Kasir Bungkus, and Admin Menu) */
+.demo-search-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.demo-search-field {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.demo-search-icon {
+  position: absolute;
+  left: var(--space-md);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--c-muted);
+  pointer-events: none;
+  display: inline-flex;
+}
+
+.demo-search-input {
+  padding-left: calc(var(--space-md) + 28px);
+}
+
+.demo-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Customer menu card hover & inline stepper refinement */
+.item-card {
+  transition: transform var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
+}
+
+.item-card-open {
+  cursor: pointer;
+}
+
+.stepper-value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.item-card-foot .stepper-value {
+  width: 2.5rem;
+}
+
+.sheet-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+@media (min-width: 640px) {
+  dialog.sheet {
+    margin: auto;
+    max-height: min(86dvh, 720px);
+  }
+}
+
+.sheet-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-sm);
+}
+
+/* Admin & Staff layouts */
 .demo-kpi-grid {
   display: grid;
   gap: var(--space-md);
@@ -178,6 +395,52 @@
   line-height: var(--lh-figure-kpi);
   font-weight: var(--fw-figure-kpi);
   font-variant-numeric: tabular-nums;
+}
+
+.demo-mix-bar {
+  display: block;
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--c-border-subtle);
+}
+
+.demo-bar-qris {
+  fill: var(--color-chart-qris);
+}
+
+.demo-bar-cash {
+  fill: var(--color-chart-cash);
+}
+
+.demo-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  font-size: var(--fs-ui-label);
+}
+
+.demo-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.demo-legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.demo-legend-dot.is-qris {
+  background: var(--color-chart-qris);
+}
+
+.demo-legend-dot.is-cash {
+  background: var(--color-chart-cash);
 }
 
 .demo-board {
@@ -255,8 +518,62 @@
 
 .demo-tile-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: var(--space-sm);
+}
+
+.demo-tile-photo {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-md);
+  text-align: left;
+  padding: var(--space-sm) var(--space-md);
+}
+
+.demo-tile-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  flex: none;
+}
+
+.demo-tile-thumb-mono {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  flex: none;
+}
+
+.demo-tile-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.demo-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.adm-menu-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.adm-thumb-fallback {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  flex: none;
 }
 
 .demo-tender-row {
@@ -266,7 +583,7 @@
 }
 
 .demo-dialog {
-  max-width: min(520px, calc(100vw - 24px));
+  max-width: min(540px, calc(100vw - 24px));
   width: 100%;
   margin: auto;
   padding: var(--space-lg);
@@ -342,6 +659,26 @@ button.adm-cat-link:not([aria-current="page"]) {
 .u-gap-xs { gap: var(--space-xs); }
 .u-mt-sm { margin-top: var(--space-sm); }
 .u-mt-md { margin-top: var(--space-md); }
+
+@media (hover: hover) {
+  .item-card:not(.is-soldout):hover,
+  .hub-photo-card:hover {
+    border-color: var(--c-border-control);
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item-card,
+  .hub-photo-card,
+  .demo-switcher-link {
+    transition: none;
+  }
+  .item-card:not(.is-soldout):hover,
+  .hub-photo-card:hover {
+    transform: none;
+  }
+}
 
 @media print {
   .demo-switcher,
