@@ -3,14 +3,14 @@
    first for 320 to 430 px with 44 px targets (48 px for primary rows); from 640 px one column. */
 
 body { --cs-line: 1px solid var(--c-border-subtle); --cs-pad: var(--space-md) var(--space-lg); }
-.page-pad { padding-inline: var(--space-lg); }
+.page-pad, .order-details>summary { padding-inline: var(--space-lg); }
 .order-doc, .receipt, .checkout { padding-top: var(--space-lg); }
 
 /* ---- cards: one region per object (law of common region) ---- */
 .cart-line, .history-entry, .outlet-link, .notify-panel, .order-details, .payee, .bill-panel, .opt {
   border: var(--cs-line); border-radius: var(--radius-lg); background: var(--c-surface);
 }
-.cart-line, .history-entry, .outlet-link, .notify-panel, .payee { padding: var(--cs-pad); }
+.cart-line, .history-entry, .outlet-link, .notify-panel, .payee, .order-lines { padding: var(--cs-pad); }
 /* Links that read as objects, not as inline links. */
 .cat-chip, .history-entry, .outlet-link { color: var(--c-ink); text-decoration: none; }
 
@@ -23,7 +23,7 @@ body { --cs-line: 1px solid var(--c-border-subtle); --cs-pad: var(--space-md) va
 }
 .cat-chip {
   flex: none; display: flex; align-items: center; min-height: var(--target-min); padding: 0 var(--space-lg);
-  border: 1px solid var(--c-border-subtle); border-radius: var(--radius-pill); background: var(--c-surface);
+  border: 1px solid var(--c-border-control); border-radius: var(--radius-pill); background: var(--c-surface);
   font-weight: 600; white-space: nowrap;
 }
 .cat-chip[aria-current] { border-color: var(--c-selected); background: var(--c-selected); color: var(--c-on-selected); }
@@ -52,7 +52,7 @@ main .toast-region { position: absolute; bottom: calc(100% + var(--space-lg)); }
 /* An empty live region leaves the flow but stays in the accessibility tree (never display: none),
    so its first message is still announced. */
 [role=status]:empty, [aria-live]:empty { position: absolute; }
-.opt-req, .opt-price, .opt:has(:disabled) { color: var(--c-muted); }
+.opt-req, .opt-price, .opt:has(:disabled), .proof-list dt, .receipt-meta dt { color: var(--c-muted); }
 /* One card per option (the card rule above), 8 px apart in their .stack-sm fieldset: DESIGN 4.2
    keeps adjacent targets at least 8 px apart. The sheet body starts 8 px below the header, so an
    option scrolled up under it never touches the close button either. */
@@ -88,13 +88,10 @@ main .toast-region { position: absolute; bottom: calc(100% + var(--space-lg)); }
 /* ---- C6 tracking, C7 final, C9 receipt ---- */
 .hero-wrap { justify-items: center; text-align: center; }
 .proof summary, .order-details>summary { display: flex; align-items: center; min-height: var(--target-primary); font-weight: 600; cursor: pointer; }
-.order-details>summary { padding-inline: var(--space-lg); }
-.order-lines { padding: var(--cs-pad); }
 .order-line { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-sm); }
 .order-line-main { display: grid; }
 .order-details .totals { border: 0; background: none; }
 .proof-list, .receipt-meta { display: grid; gap: var(--space-xs); margin: var(--space-sm) 0 0; }
-.proof-list dt, .receipt-meta dt { color: var(--c-muted); }
 .proof-list dd, .receipt-meta dd { margin: 0; font-weight: 600; }
 .receipt-actions { justify-content: flex-end; }
 .receipt-status { flex-basis: 100%; text-align: right; }

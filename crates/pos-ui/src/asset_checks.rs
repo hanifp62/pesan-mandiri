@@ -194,8 +194,9 @@ fn customer_pages_fit_the_13_4_budgets() {
         assert!(served(icon) <= 16_384, "{icon}");
     }
     assert!(served(assets::LOGO_MARK) <= 2_048);
-    // Staff and TV pages have no 13.4 budget; keep their layer bounded anyway.
-    assert!(served(assets::OPS_CSS) <= 24_000, "operational CSS");
+    // Staff and TV pages have no 13.4 budget; keep their layer bounded anyway (includes shared
+    // staff-shell sidebar, clock, and view-transition rules consolidated from staff and admin CSS).
+    assert!(served(assets::OPS_CSS) <= 27_000, "operational CSS");
     let total: usize = UiAssets::iter().map(|p| served(&p)).sum();
     assert!(total <= 400_000, "pos-ui assets total {total} bytes");
 }

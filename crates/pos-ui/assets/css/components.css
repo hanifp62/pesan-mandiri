@@ -176,7 +176,8 @@
   white-space: nowrap;
   vertical-align: middle;
 }
-.chip .icon {
+.chip .icon,
+.idb-part .icon {
   width: 16px;
   height: 16px;
 }
@@ -225,10 +226,6 @@
 }
 .idb-part + .idb-part {
   border-left: 1px solid color-mix(in srgb, var(--c-identifier-ink) 35%, transparent);
-}
-.idb-part .icon {
-  width: 16px;
-  height: 16px;
 }
 .idb-code {
   font-family: var(--font-display);
@@ -448,7 +445,8 @@
 }
 
 /* ---------------------------------------------------------------- skeleton (static; no shimmer, DESIGN 7.9) */
-.skeleton {
+.skeleton,
+.item-list {
   display: grid;
   gap: var(--space-md);
 }
@@ -795,7 +793,8 @@
   border: 2px solid var(--c-action);
   padding: calc(var(--space-md) - 1px) calc(var(--space-lg) - 1px);
 }
-.radio-card:has(:focus-visible) {
+.radio-card:has(:focus-visible),
+.item-card-open:focus-visible::after {
   outline: 2px solid var(--c-focus);
   outline-offset: 2px;
 }
@@ -868,10 +867,6 @@
 }
 
 /* ---------------------------------------------------------------- menu item card (DESIGN 7.3) */
-.item-list {
-  display: grid;
-  gap: var(--space-md);
-}
 .item-card {
   position: relative;
   display: grid;
@@ -922,10 +917,6 @@
 }
 .item-card-open:focus-visible {
   outline: none;
-}
-.item-card-open:focus-visible::after {
-  outline: 2px solid var(--c-focus);
-  outline-offset: 2px;
 }
 .item-card-desc {
   color: var(--c-muted);
