@@ -75,9 +75,9 @@ async fn personal_order(app: &TestApp) -> OrderCreated {
 #[tokio::test]
 async fn nickname_and_notes_stay_with_the_order() {
     let log = Capture::default();
+    let _second = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::default());
     let _guard = tracing::subscriber::set_default(log.clone());
-    // tests on other threads may have cached callsite interest without this thread's
-    // subscriber; recompute it so every event of this test reaches the capture
+    // Force multi-dispatcher interest so parallel test threads cannot cache callsites as disabled.
     tracing::callsite::rebuild_interest_cache();
     let app = TestApp::new().await;
     let s = &app.state;

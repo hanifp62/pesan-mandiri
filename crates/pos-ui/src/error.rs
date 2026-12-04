@@ -473,9 +473,9 @@ mod tests {
     #[test]
     fn page_failures_name_their_event() {
         let events = Events::default();
+        let _second = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::default());
         let _guard = tracing::subscriber::set_default(events.clone());
-        // tests on other threads may have cached callsite interest without this thread's
-        // subscriber; recompute it so every event of this test reaches the capture
+        // Force multi-dispatcher interest so parallel test threads cannot cache callsites as disabled.
         tracing::callsite::rebuild_interest_cache();
         for (error, expected) in [
             (

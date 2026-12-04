@@ -58,13 +58,13 @@ struct EventLog(Arc<Mutex<Vec<Line>>>);
 
 impl EventLog {
     /// Installs a fresh capture as this thread's default subscriber until the guard drops.
-    fn install() -> (Self, tracing::subscriber::DefaultGuard) {
+    fn install() -> (Self, (tracing::Dispatch, tracing::subscriber::DefaultGuard)) {
         let log = Self::default();
+        let second = tracing::Dispatch::new(tracing::subscriber::NoSubscriber::default());
         let guard = tracing::subscriber::set_default(log.clone());
-        // tests on other threads may have cached callsite interest without this thread's
-        // subscriber; recompute it so every event of this test reaches the capture
+        // Force multi-dispatcher interest so parallel test threads cannot cache callsites as disabled.
         tracing::callsite::rebuild_interest_cache();
-        (log, guard)
+        (log, (second, guard))
     }
 
     fn lines(&self) -> MutexGuard<'_, Vec<Line>> {
