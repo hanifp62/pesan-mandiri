@@ -27,6 +27,10 @@
 credentials.json
 secrets.json
 
+# Web demo generated bundle and local Firebase cache
+/web-demo/dist/
+/.firebase/
+
 # Test dependencies, logs, traces, coverage, and generated QA artifacts
 tests/e2e/node_modules/
 tests/e2e/results/

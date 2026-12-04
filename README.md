@@ -9,6 +9,10 @@ Pelanggan cukup memindai kode QR di meja memakai kamera HP (tanpa pasang aplikas
 [![Pembayaran: QRIS & Tunai](https://img.shields.io/badge/Pembayaran-QRIS%20%26%20Tunai-ef6c00?style=flat-square)](#cara-kerja-di-outlet)
 [![Tanpa Biaya Langganan Cloud](https://img.shields.io/badge/Biaya%20Server-Tanpa%20Langganan%20Cloud-00695c?style=flat-square)](#keunggulan-untuk-usaha-anda)
 [![Keamanan & Privasi UU PDP](https://img.shields.io/badge/Keamanan-Privasi%20UU%20PDP-37474f?style=flat-square)](SECURITY.md)
+[![Simulasi Live Web](https://img.shields.io/badge/Coba%20Demo%20Live-websitepos--id.web.app-c2410c?style=flat-square)](https://websitepos-id.web.app/)
+
+> [!TIP]
+> **Ingin langsung mencoba tanpa unduh?** Buka simulasi interaktif **Pesan Mandiri v0.1.1** di [**https://websitepos-id.web.app/**](https://websitepos-id.web.app/) (seluruh tampilan Pelanggan QR, Kasir, Antrean Dapur, Admin, dan Monitor TV bersuara disinkronkan langsung dari aset `crates/`).
 
 ## Tampilan Aplikasi
 
@@ -86,7 +90,10 @@ flowchart LR
 
 Panduan langkah demi langkah lengkap untuk pemilik usaha tersedia di [`docs/ops/panduan-mulai-umkm.md`](docs/ops/panduan-mulai-umkm.md). Ringkasannya:
 
-### 1. Coba Simulasi Demo di Komputer Anda (5 Menit)
+### 1. Coba Simulasi Demo (Online di Browser atau Offline di Komputer Anda)
+
+- **Langsung di Browser (tanpa instalasi):** buka [**https://websitepos-id.web.app/**](https://websitepos-id.web.app/) untuk mencoba simulasi lengkap **Kantin Demo** (Pelanggan QR Meja 1 sampai 10, Bungkus, Kasir, Antrean Dapur, Admin Menu/Meja/Laporan CSV, dan Monitor TV bersuara).
+- **Offline di Komputer Anda (5 Menit):**
 
 1. Unduh paket siap pakai sesuai komputer Anda (**Windows**, **macOS**, atau **Linux**) dari halaman **Releases**, lalu ekstrak foldernya.
 2. Jalankan program dalam mode demo untuk mencoba langsung semua layar (sudah terisi **Kantin Demo**, 12 menu, dan Meja 1 sampai 10):

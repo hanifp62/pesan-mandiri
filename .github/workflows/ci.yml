@@ -61,8 +61,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Build web demo from crates assets
+        run: node web-demo/build.mjs
+
       - name: Run JS unit tests
-        run: node --test crates/*/tests-js/*.test.mjs crates/pos-web-display/tests/js/*.test.mjs
+        run: node --test crates/*/tests-js/*.test.mjs crates/pos-web-display/tests/js/*.test.mjs web-demo/tests/*.test.mjs
 
   security-harness:
     name: Release build and 219-check security harness
