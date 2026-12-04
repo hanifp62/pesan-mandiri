@@ -1495,7 +1495,7 @@ dependencies = [
 
 [[package]]
 name = "pos-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "axum",
@@ -1524,7 +1524,7 @@ dependencies = [
 
 [[package]]
 name = "pos-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "axum",
@@ -1548,7 +1548,7 @@ dependencies = [
 
 [[package]]
 name = "pos-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "hex",
@@ -1567,7 +1567,7 @@ dependencies = [
 
 [[package]]
 name = "pos-web-admin"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "maud",
@@ -1583,7 +1583,7 @@ dependencies = [
 
 [[package]]
 name = "pos-web-customer"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "maud",
@@ -1599,7 +1599,7 @@ dependencies = [
 
 [[package]]
 name = "pos-web-display"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "maud",
@@ -1615,7 +1615,7 @@ dependencies = [
 
 [[package]]
 name = "pos-web-staff"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "axum",
  "maud",

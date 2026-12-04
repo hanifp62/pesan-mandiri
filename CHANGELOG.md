@@ -2,6 +2,14 @@
 
 Riwayat fitur dan pembaruan **Pesan Mandiri** untuk pemilik UMKM, kantin, kedai, dan warung makan.
 
+## [0.1.1] - 2026-12-04
+
+### Penyempurnaan Tampilan, Aksesibilitas & Keamanan
+
+- **Tampilan Staf & Admin Lebih Seragam**: seluruh layar staf (Kasir, Antrean Dapur, Menu, Meja, Laporan, dan Pengaturan) kini memakai tema terang sebagai bawaan agar tidak meloncat warna saat berpindah halaman, disertai transisi perpindahan halaman yang halus, elevasi kartu yang rapi, serta pilihan **Mode Gelap** yang tersinkron otomatis lintas halaman staf.
+- **Kenyamanan Layar Sentuh & Kontras WCAG 2.2 AA**: jarak antar tombol kategori di halaman manajemen menu dikembalikan minimal 8 px (Fitts's Law), batas visual tombol filter dan kartu katalog dipertegas memenuhi standar kontras WCAG 1.4.11, serta animasi transisi otomatis menghormati preferensi *Kurangi Gerak*.
+- **Kontrak Keamanan Cookie & Optimasi Paket Aset**: penyelarasan cookie preferensi tema staf sesuai daftar izin resmi (tanpa cookie tambahan di luar kontrak keamanan), konsolidasi CSS shell staf agar tidak berulang, dan pengurangan ukuran CSS halaman pelanggan agar lebih ringan dibuka di HP pembeli.
+
 ## [0.1.0] - 2026-11-30
 
 ### Fitur Utama

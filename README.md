@@ -242,7 +242,7 @@ pesan.example.com {
 |---|---|
 | `pesan-mandiri serve` | Menjalankan server web dan job latar (default) |
 | `pesan-mandiri init --outlet-name ... --outlet-slug ... --owner-name ... --owner-code ...` | Membuat database produksi, outlet pertama, dan akun Pemilik |
-| `pesan-mandiri reset-pin --outlet-slug ... --staff-code ...` | Mengatur ulang PIN staf dan memutus seluruh sesi aktifnya |
+| `pesan-mandiri staff reset-pin --owner --code <KODE> [--outlet <slug>]` | Mengatur ulang PIN pemilik dan memutus seluruh sesi aktifnya |
 | `pesan-mandiri audit verify` | Memeriksa keutuhan rantai hash log audit (`OK <n> rows`) |
 
 ### Pengujian Otomatis
