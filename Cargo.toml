@@ -28,7 +28,7 @@ tower-http = { version = "=0.7.1", features = ["compression-gzip", "compression-
 futures = { version = "0.3.34", default-features = false, features = ["std", "async-await"] }
 
 # html, serialization
-maud = { version = "=0.27.0", features = ["axum"] }
+maud = { version = "=0.28.0", features = ["axum"] }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 
